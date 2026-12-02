@@ -119,11 +119,13 @@ Berikut merupakan dokumentasi perkembangan project Lybraria berdasarkan kegiatan
 
 **Status: Completed**
 
-### 📅 Minggu 3 (27 November 2026)
+### 📅 Minggu 3 (26 November – 2 Desember 2026)
 
-**Fokus: Pengembangan Backend REST API Lybraria**
+**Fokus: Pengembangan Backend REST API dan Inisiasi Fondasi UI Frontend Lybraria**
 
-Pengembangan pada minggu ini dilakukan melalui repository **[0148_API_Lybraria](https://github.com/iizaghz/0148_API_Lybraria)**. Rincian berikut mengacu pada riwayat commit backend.
+#### Bagian 1 — Backend REST API (`0148_API_Lybraria`)
+
+Pengembangan backend pada minggu ini dilakukan melalui repository **[0148_API_Lybraria](https://github.com/iizaghz/0148_API_Lybraria)**. Rincian berikut mengacu pada riwayat commit backend.
 
 - **Fondasi Backend dan PostgreSQL** (`ee0624d`): Penambahan domain enum, response helper, dan penanganan kesalahan PostgreSQL untuk membangun struktur dasar layanan API.
 
@@ -152,4 +154,22 @@ Pengembangan pada minggu ini dilakukan melalui repository **[0148_API_Lybraria](
 - **Pengujian Regresi Keamanan** (`01a726c`, `f889e6a`, `f5878d8`): Penambahan pengujian keamanan lanjutan, penguatan validasi JWT HS256, pembaruan Refresh Token secara atomik, pembatasan panjang password, dan pengujian regresi terhadap kasus ekstrem.
 
 
-**Riwayat commit:** [Lihat seluruh commit API Lybraria](https://github.com/iizaghz/0148_API_Lybraria/commits/main/)
+**Riwayat commit backend:** [Lihat seluruh commit API Lybraria](https://github.com/iizaghz/0148_API_Lybraria/commits/main/)
+
+#### Bagian 2 — Inisiasi Project Android & Fondasi UI Frontend (`0148_Lybraria`)
+
+Pengembangan aplikasi Android dimulai pada repository **[0148_Lybraria](https://github.com/iizaghz/0148_Lybraria)** dengan membangun fondasi antarmuka Jetpack Compose terlebih dahulu.
+
+- **Inisiasi Project Android** (`e16067d`, `9281d9b`): Pembuatan template project Android Jetpack Compose (`com.izaya.lybraria`) dan sinkronisasi dengan dokumentasi repository utama.
+
+- **Konfigurasi Gradle UI & JDK Toolchain** (`0b60457`): Penambahan dependensi Jetpack Compose (`material-icons-extended`, `navigation-compose`, `lifecycle-viewmodel-compose`, `lifecycle-runtime-compose`), penyesuaian `minSdk = 26`, serta konfigurasi JDK 25 Gradle toolchain.
+
+- **Tema Material 3** (`6f14465`): Pendefinisian palet warna Lybraria, warna indikator status sirkulasi, serta dukungan tema terang dan gelap pada `Color.kt` dan `Theme.kt`.
+
+- **Resource Dasar UI** (`249d581`): Penambahan `dimens.xml`, drawable `loading_img.xml`, dan `strings.xml` tahap awal (label umum, navigasi dasar, dan status badge) tanpa teks hardcode.
+
+- **Komponen UI Reusable Dasar** (`dc1f6b6`): Pembuatan `LybrariaTopAppBar` dan komponen umum pada `KomponenUmum.kt` (`LoadingStateView`, `EmptyStateView`, `ErrorStateView`, `SearchBarField`, `StatusBadge`, dan `DialogKonfirmasi`).
+
+**Hasil:** Backend REST API lengkap beserta dokumentasi & pengujian, serta fondasi project Android dan komponen UI dasar yang siap digunakan untuk tahap slicing layar pada Minggu 4.
+
+**Status: Completed**
