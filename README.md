@@ -173,3 +173,27 @@ Pengembangan aplikasi Android dimulai pada repository **[0148_Lybraria](https://
 **Hasil:** Backend REST API lengkap beserta dokumentasi & pengujian, serta fondasi project Android dan komponen UI dasar yang siap digunakan untuk tahap slicing layar pada Minggu 4.
 
 **Status: Completed**
+
+### 📅 Minggu 4 (3–11 Desember 2026)
+
+**Fokus: Slicing Antarmuka Jetpack Compose, User Input, dan Navigasi Awal Frontend Lybraria**
+
+Pengembangan pada minggu ini berfokus pada perancangan layar antarmuka, validasi input formulir pengguna, serta navigasi awal antarlayar menggunakan Jetpack Compose dan Navigation Compose pada repository **[0148_Lybraria](https://github.com/iizaghz/0148_Lybraria)**.
+
+- **Resource String Modul Awal** (`0395032`): Penambahan string resource pada `strings.xml` untuk layar Login, Dasbor Admin, Master Data, Katalog/Kelola Buku, dan Kategori tanpa teks hardcode.
+
+- **Kontrak & Daftar Rute Navigasi** (`7d54f99`): Pendefinisian antarmuka `DestinasiNavigasi` serta objek rute seluruh layar Admin dan Anggota pada `DestinasiLybraria.kt`.
+
+- **Layar Login & Validasi Form** (`2f76dc1`): Implementasi `HalamanLogin.kt` dengan form input Email/NIM, kata sandi dengan toggle visibilitas, validasi input klien, serta dialog pengaturan Base URL server backend.
+
+- **Layar Dasbor Admin** (`45f6561`): Implementasi `HalamanDasborAdmin.kt` yang menampilkan 6 kartu ringkasan operasional perpustakaan, bagian arsip laporan luring, dan dialog konfirmasi logout.
+
+- **Layar Kelola Kategori** (`f6d369b`): Implementasi `HalamanKategori.kt` mencakup daftar kategori, fitur pencarian, dialog tambah/ubah kategori dengan validasi, serta dialog konfirmasi hapus.
+
+- **Layar Katalog & Kelola Buku** (`7c84189`): Implementasi `HalamanBuku.kt` mencakup daftar kartu buku, pencarian, filter kategori berbasis `FilterChip`, dialog detail buku & pengajuan pinjam, dialog formulir tambah/ubah buku, serta konfirmasi soft-delete.
+
+- **Menu Master Data & Navigasi Preview** (`8120f0b`): Pembuatan `HalamanMasterAdmin.kt` (tab Buku & Kategori) serta penghubungan `NavHost` dan `NavigationBar` awal pada `MainActivity.kt` sehingga aplikasi dapat dijalankan mulai dari Login menuju Dasbor dan Master Data.
+
+**Hasil:** Antarmuka awal Lybraria (Login, Dasbor Admin, Master Data Buku & Kategori) telah lolos kompilasi dan dapat dijalankan sebagai alur navigasi preview sebelum masuk ke slicing modul lanjutan (Minggu 5), MVVM (Minggu 6), dan integrasi REST API (Minggu 7).
+
+**Status: Completed**
