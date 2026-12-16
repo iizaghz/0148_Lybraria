@@ -22,7 +22,7 @@ import com.izaya.lybraria.R
 @Composable
 fun HalamanMasterAdmin() {
     var selectedTab by remember { mutableIntStateOf(0) }
-    val tabResIds = listOf(R.string.tab_books, R.string.tab_categories)
+    val tabResIds = listOf(R.string.tab_books, R.string.tab_categories, R.string.tab_members)
 
     Scaffold(
         topBar = {
@@ -48,6 +48,7 @@ fun HalamanMasterAdmin() {
             when (selectedTab) {
                 0 -> HalamanBuku(isAdmin = true, showTopBar = false)
                 1 -> HalamanKategori()
+                2 -> HalamanAnggota()
             }
         }
     }
