@@ -197,3 +197,27 @@ Pengembangan pada minggu ini berfokus pada perancangan layar antarmuka, validasi
 **Hasil:** Antarmuka awal Lybraria (Login, Dasbor Admin, Master Data Buku & Kategori) telah lolos kompilasi dan dapat dijalankan sebagai alur navigasi preview sebelum masuk ke slicing modul lanjutan (Minggu 5), MVVM (Minggu 6), dan integrasi REST API (Minggu 7).
 
 **Status: Completed**
+
+### 📅 Minggu 5 (11–17 Desember 2026)
+
+**Fokus: Penyelesaian Slicing UI Modul Lanjutan dan Navigasi Preview Dua Peran (Admin & Anggota)**
+
+Pengembangan pada minggu ini melengkapi seluruh sisa antarmuka pengguna dan formulir interaksi pada repository **[0148_Lybraria](https://github.com/iizaghz/0148_Lybraria)** untuk peran Admin maupun Anggota.
+
+- **Resource String Modul Lanjutan** (`e989ecc`): Penambahan teks UI pada `strings.xml` untuk pengelolaan Anggota, Profil Keanggotaan, Sirkulasi Peminjaman & Pengembalian, Denda Keterlambatan, serta Arsip Lokal tanpa teks hardcode.
+
+- **Layar Kelola Anggota (Admin)** (`e800941`): Implementasi `HalamanAnggota.kt` mencakup daftar anggota, pencarian berdasarkan NIM/nama/email/program studi, filter status `AKTIF`/`NONAKTIF`, dialog pendaftaran & ubah data anggota beserta reset kata sandi, serta konfirmasi soft-delete.
+
+- **Layar Profil Keanggotaan (Anggota)** (`cc978f2`): Implementasi `HalamanProfilAnggota.kt` menampilkan identitas mahasiswa (NIM, email, program studi, nomor telepon), ringkasan tanggungan aktif, serta tombol keluar dengan dialog konfirmasi.
+
+- **Layar Sirkulasi Peminjaman & Pengembalian** (`cf8fbfc`): Implementasi `HalamanPeminjaman.kt` berbasis peran (Admin & Anggota) dengan pencarian, filter 6 status sirkulasi, dialog pinjam langsung, aksi verifikasi/tolak/pengembalian/batal, serta opsi simpan bukti dan laporan.
+
+- **Layar Denda Keterlambatan** (`acbc725`): Implementasi `HalamanDenda.kt` mencakup daftar denda, filter `Belum Lunas`/`Lunas`, informasi pembayaran tunai perpustakaan untuk Anggota, form denda korektif, serta konfirmasi pelunasan tunai dan penghapusan korektif untuk Admin.
+
+- **Layar Arsip Lokal Luring** (`a535f5a`): Implementasi `HalamanArsipLokal.kt` untuk menampilkan daftar berkas arsip `.txt`/`.json`, dialog pratinjau isi berkas monospace, dan dialog konfirmasi hapus berkas.
+
+- **Aktivasi Tab Anggota & Navigasi Preview 2 Peran** (`25a5b2b`): Penambahan tab `Anggota` pada `HalamanMasterAdmin.kt` serta perluasan `NavHost` dan `NavigationBar` di `MainActivity.kt` untuk navigasi 5 menu **Admin** (`Dasbor`, `Kelola`, `Sirkulasi`, `Denda`, `Arsip`) dan 5 menu **Anggota** (`Katalog`, `Pinjam`, `Denda`, `Arsip`, `Profil`).
+
+**Hasil:** Seluruh layar antarmuka Lybraria untuk peran Admin dan Anggota telah selesai dirancang, lolos kompilasi (`:app:assembleDebug`), dan dapat diuji alurnya secara interaktif sebelum penerapan arsitektur MVVM pada Minggu 6.
+
+**Status: Completed**
