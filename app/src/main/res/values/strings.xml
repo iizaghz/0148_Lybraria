@@ -21,10 +21,16 @@
     <string name="all">Semua</string>
     <string name="dash">-</string>
     <string name="logout">Keluar</string>
+    <string name="logout_full">Keluar (Logout)</string>
     <string name="logout_confirm_title">Konfirmasi Keluar</string>
     <string name="logout_confirm_admin_msg">Apakah Anda yakin ingin keluar dari sesi Admin Lybraria?</string>
+    <string name="logout_confirm_member_msg">Apakah Anda yakin ingin keluar dari aplikasi Lybraria?</string>
+    <string name="logout_success">Logout berhasil</string>
     <string name="save_txt">Simpan .TXT</string>
     <string name="save_json">Simpan .JSON</string>
+    <string name="export_txt">Simpan Laporan (.TXT)</string>
+    <string name="export_json">Simpan Laporan (.JSON)</string>
+    <string name="export_archive_desc">Simpan ke Arsip Lokal</string>
 
     <!-- Navigasi & Tab -->
     <string name="nav_dashboard">Dasbor</string>
@@ -144,6 +150,153 @@
     <string name="msg_category_updated">Kategori \"%1$s\" berhasil diperbarui</string>
     <string name="msg_category_deleted">Kategori berhasil dihapus</string>
     <string name="err_category_name_required">Nama kategori wajib diisi</string>
+
+    <!-- Anggota & Profil -->
+    <string name="title_profile">Profil Keanggotaan</string>
+    <string name="loading_profile">Memuat profil keanggotaan…</string>
+    <string name="loading_members">Memuat daftar anggota…</string>
+    <string name="empty_members">Belum ada data anggota yang sesuai.</string>
+    <string name="search_members_placeholder">Cari NIM, nama, email, atau program studi…</string>
+    <string name="add_member">Tambah Anggota</string>
+    <string name="dialog_add_member">Daftarkan Anggota Baru</string>
+    <string name="dialog_edit_member">Ubah Data Anggota</string>
+    <string name="btn_register_member">Daftarkan</string>
+    <string name="member_nim_line">NIM: %1$s</string>
+    <string name="member_email_prodi_line">%1$s • %2$s</string>
+    <string name="member_obligation_line">Pinjam aktif: %1$d  |  Denda belum lunas: %2$d</string>
+    <string name="label_nim">NIM*</string>
+    <string name="label_full_name">Nama Lengkap*</string>
+    <string name="label_email">Email*</string>
+    <string name="label_initial_password">Kata Sandi Awal* (min 6)</string>
+    <string name="label_reset_password">Reset Kata Sandi (opsional)</string>
+    <string name="label_study_program">Program Studi</string>
+    <string name="label_phone">Nomor Telepon</string>
+    <string name="profile_nim">NIM</string>
+    <string name="profile_email">Email</string>
+    <string name="profile_prodi">Program Studi</string>
+    <string name="profile_phone">Nomor Telepon</string>
+    <string name="profile_active_loans">Peminjaman Aktif</string>
+    <string name="profile_active_loans_val">%1$d transaksi</string>
+    <string name="profile_unpaid_fines">Denda Belum Lunas</string>
+    <string name="profile_unpaid_fines_val">%1$d catatan</string>
+    <string name="delete_member_title">Nonaktifkan Akun Anggota?</string>
+    <string name="delete_member_msg">Akun \"%1$s\" (NIM %2$s) akan diubah menjadi NONAKTIF dan tidak bisa login lagi. Riwayat transaksi tetap tersimpan.</string>
+    <string name="msg_member_created">Anggota \"%1$s\" berhasil didaftarkan</string>
+    <string name="msg_member_updated">Data anggota \"%1$s\" berhasil diperbarui</string>
+    <string name="msg_member_deleted">Akun anggota berhasil dinonaktifkan</string>
+    <string name="err_member_required">NIM, nama, email, dan kata sandi wajib diisi</string>
+    <string name="err_member_edit_required">NIM, nama, dan email wajib diisi</string>
+    <string name="err_password_min">Kata sandi minimal 6 karakter</string>
+
+    <!-- Peminjaman & Pengembalian -->
+    <string name="title_loans_admin">Sirkulasi Peminjaman</string>
+    <string name="title_loans_member">Peminjaman Saya</string>
+    <string name="loading_loans">Memuat transaksi peminjaman…</string>
+    <string name="empty_loans">Belum ada transaksi peminjaman yang sesuai.</string>
+    <string name="search_loans_admin">Cari kode, judul buku, NIM, atau nama…</string>
+    <string name="search_loans_member">Cari kode peminjaman atau judul buku…</string>
+    <string name="btn_direct_loan">Pinjam Langsung</string>
+    <string name="dialog_direct_loan">Catat Peminjaman Langsung</string>
+    <string name="btn_record_loan">Catat Pinjam</string>
+    <string name="label_member_required">Anggota*</string>
+    <string name="label_book_required">Buku*</string>
+    <string name="placeholder_choose_member">Pilih Anggota Aktif</string>
+    <string name="placeholder_choose_book">Pilih Buku Tersedia</string>
+    <string name="member_option_format">%1$s (%2$s)</string>
+    <string name="book_option_format">%1$s (Stok: %2$d)</string>
+    <string name="loan_borrower_line">Peminjam: %1$s (%2$s)</string>
+    <string name="loan_qty_date_line">Jumlah: %1$d eks. | Ajuan: %2$s</string>
+    <string name="loan_period_line">Pinjam: %1$s → Jatuh Tempo: %2$s</string>
+    <string name="loan_returned_line">Dikembalikan: %1$s</string>
+    <string name="loan_fine_line">Denda: %1$s (%2$d hari) • %3$s</string>
+    <string name="loan_note_line">Catatan: %1$s</string>
+    <string name="btn_approve">Setujui</string>
+    <string name="btn_reject">Tolak</string>
+    <string name="btn_process_return">Proses Pengembalian</string>
+    <string name="btn_cancel_loan">Batalkan Pengajuan</string>
+    <string name="save_receipt_desc">Simpan Bukti ke Arsip Lokal</string>
+    <string name="approve_loan_title">Setujui Peminjaman?</string>
+    <string name="approve_loan_msg">Setujui pengajuan %1$s untuk \"%2$s\" (%3$d eks.)? Stok buku akan berkurang otomatis dan masa pinjam 7 hari dimulai.</string>
+    <string name="reject_loan_title">Tolak Pengajuan</string>
+    <string name="reject_loan_msg">Tolak pengajuan %1$s (%2$s)?</string>
+    <string name="label_reject_reason">Alasan penolakan (opsional)</string>
+    <string name="cancel_loan_title">Batalkan Pengajuan?</string>
+    <string name="cancel_loan_msg">Apakah Anda yakin ingin membatalkan pengajuan %1$s untuk buku \"%2$s\"?</string>
+    <string name="btn_confirm_cancel">Ya, Batalkan</string>
+    <string name="note_cancelled_by_member">Dibatalkan oleh anggota</string>
+    <string name="return_loan_title">Proses Pengembalian</string>
+    <string name="return_loan_header">%1$s • %2$s</string>
+    <string name="return_loan_dates">Tgl Pinjam: %1$s | Jatuh Tempo: %2$s</string>
+    <string name="label_return_date">Tanggal Kembali (YYYY-MM-DD)</string>
+    <string name="label_return_note">Catatan pengembalian (opsional)</string>
+    <string name="btn_confirm_return">Konfirmasi Kembali</string>
+    <string name="delete_loan_title">Hapus Catatan Peminjaman?</string>
+    <string name="delete_loan_msg">Catatan %1$s berstatus %2$s akan dihapus permanen.</string>
+    <string name="msg_direct_loan_created">Peminjaman langsung dicatat (%1$s)</string>
+    <string name="msg_loan_approved">Pengajuan %1$s disetujui</string>
+    <string name="msg_loan_rejected">Pengajuan %1$s ditolak</string>
+    <string name="msg_loan_cancelled">Pengajuan %1$s dibatalkan</string>
+    <string name="msg_loan_returned">Pengembalian berhasil diproses</string>
+    <string name="msg_loan_returned_with_fine">Pengembalian berhasil diproses &amp; denda keterlambatan tercatat otomatis</string>
+    <string name="msg_loan_deleted">Catatan peminjaman berhasil dihapus</string>
+    <string name="msg_receipt_saved">Bukti transaksi disimpan: %1$s</string>
+    <string name="msg_loans_report_saved">Laporan peminjaman disimpan: %1$s</string>
+    <string name="err_no_loans_to_export">Tidak ada data peminjaman untuk disimpan</string>
+    <string name="err_choose_member">Pilih anggota aktif terlebih dahulu</string>
+    <string name="err_choose_book">Pilih buku yang tersedia terlebih dahulu</string>
+
+    <!-- Denda -->
+    <string name="title_fines_admin">Kelola Denda</string>
+    <string name="title_fines_member">Informasi Denda</string>
+    <string name="loading_fines">Memuat catatan denda…</string>
+    <string name="empty_fines">Tidak ada catatan denda keterlambatan.</string>
+    <string name="search_fines_admin">Cari kode peminjaman, NIM, nama, atau buku…</string>
+    <string name="search_fines_member">Cari kode peminjaman atau judul buku…</string>
+    <string name="fine_cash_notice">Pembayaran denda dilakukan secara tunai di meja layanan perpustakaan kampus. Status akan diperbarui oleh Admin.</string>
+    <string name="btn_corrective_fine">Denda Korektif</string>
+    <string name="dialog_create_fine">Buat Denda Korektif</string>
+    <string name="dialog_edit_fine">Koreksi Catatan Denda</string>
+    <string name="label_loan_id">ID Peminjaman*</string>
+    <string name="label_days_late">Hari Terlambat*</string>
+    <string name="label_rate_per_day">Tarif per Hari (Rp)*</string>
+    <string name="label_remarks_optional">Keterangan (opsional)</string>
+    <string name="label_remarks">Keterangan</string>
+    <string name="fine_member_line">Anggota: %1$s (%2$s)</string>
+    <string name="fine_calc_line">Keterlambatan: %1$d hari × %2$s</string>
+    <string name="fine_total_line">Total Denda: %1$s</string>
+    <string name="fine_paid_date_line">Tanggal Lunas: %1$s</string>
+    <string name="fine_remarks_line">Ket: %1$s</string>
+    <string name="btn_mark_paid">Tandai Lunas</string>
+    <string name="pay_fine_title">Konfirmasi Pelunasan Tunai</string>
+    <string name="pay_fine_msg">Tandai denda %1$s sebesar %2$s sebagai LUNAS (pembayaran tunai di perpustakaan)?</string>
+    <string name="note_paid_cash">Dibayar tunai di perpustakaan</string>
+    <string name="delete_fine_title">Hapus Catatan Denda?</string>
+    <string name="delete_fine_msg">Catatan denda korektif untuk %1$s (%2$s) akan dihapus permanen.</string>
+    <string name="msg_fine_created">Catatan denda korektif berhasil dibuat</string>
+    <string name="msg_fine_updated">Catatan denda berhasil diperbarui</string>
+    <string name="msg_fine_paid">Pelunasan tunai berhasil dicatat (LUNAS)</string>
+    <string name="msg_fine_deleted">Catatan denda korektif berhasil dihapus</string>
+    <string name="msg_fines_report_saved">Laporan denda disimpan: %1$s</string>
+    <string name="err_no_fines_to_export">Tidak ada data denda untuk disimpan</string>
+    <string name="err_loan_id_invalid">ID peminjaman harus valid</string>
+    <string name="err_days_late_invalid">Hari terlambat harus >= 0</string>
+    <string name="err_rate_invalid">Tarif harus >= 0</string>
+    <string name="err_fine_non_negative">Hari terlambat dan tarif harus bernilai >= 0</string>
+
+    <!-- Arsip Lokal -->
+    <string name="title_archives">Arsip Lokal</string>
+    <string name="subtitle_archives_offline">Tersedia luring (penyimpanan internal)</string>
+    <string name="loading_archives">Membaca arsip lokal…</string>
+    <string name="empty_archives">Belum ada berkas arsip lokal tersimpan.\nSimpan bukti transaksi atau laporan dari menu Peminjaman, Denda, atau Dasbor.</string>
+    <string name="empty_archives_unauth">Silakan login untuk melihat arsip lokal.</string>
+    <string name="archive_file_meta">%1$s • %2$s • %3$s</string>
+    <string name="delete_archive_desc">Hapus Berkas</string>
+    <string name="delete_archive_title">Hapus Berkas Arsip?</string>
+    <string name="delete_archive_msg">Berkas lokal \"%1$s\" akan dihapus permanen dari penyimpanan perangkat.</string>
+    <string name="msg_archive_deleted">Berkas \"%1$s\" berhasil dihapus</string>
+    <string name="err_archive_save_failed">Gagal menyimpan arsip lokal</string>
+    <string name="err_archive_read_failed">Gagal membaca berkas arsip lokal</string>
+    <string name="err_archive_delete_failed">Gagal menghapus berkas arsip lokal</string>
 
     <!-- Status Badge Labels -->
     <string name="status_aktif">AKTIF</string>
