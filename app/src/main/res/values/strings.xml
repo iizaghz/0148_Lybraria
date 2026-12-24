@@ -311,4 +311,38 @@
     <string name="status_dibatalkan">Dibatalkan</string>
     <string name="status_belum_lunas">Belum Lunas</string>
     <string name="status_lunas">Lunas</string>
+
+    <!-- Error Jaringan & HTTP Fallback -->
+    <string name="err_network_timeout">Waktu koneksi ke server habis (timeout). Pastikan server backend aktif.</string>
+    <string name="err_network_io">Gagal terhubung ke server. Periksa koneksi jaringan dan URL server backend.</string>
+    <string name="err_unexpected">Terjadi kesalahan tidak terduga pada aplikasi.</string>
+    <string name="err_http_401">Sesi tidak valid atau telah berakhir. Silakan login kembali.</string>
+    <string name="err_http_403">Anda tidak memiliki hak akses untuk tindakan ini.</string>
+    <string name="err_http_404">Data tidak ditemukan.</string>
+    <string name="err_http_409">Terjadi konflik data.</string>
+    <string name="err_http_500">Terjadi gangguan pada server backend.</string>
+    <string name="err_http_generic">Permintaan gagal (HTTP %1$d)</string>
+
+    <!-- Validasi Form, DatePicker & Kontrol Input Lanjutan -->
+    <string name="select_date_desc">Pilih Tanggal</string>
+    <string name="btn_choose_date">Pilih</string>
+    <string name="btn_increase_qty">Tambah jumlah</string>
+    <string name="btn_decrease_qty">Kurangi jumlah</string>
+    <string name="label_loan_date">Tanggal Pinjam</string>
+    <string name="label_due_date">Tanggal Jatuh Tempo</string>
+    <string name="label_paid_date">Tanggal Bayar Tunai</string>
+    <string name="label_select_loan_required">Transaksi Peminjaman*</string>
+    <string name="placeholder_choose_loan">Pilih Transaksi Peminjaman</string>
+    <string name="loan_option_format">%1$s • %2$s (%3$s)</string>
+    <string name="empty_eligible_loans">Tidak ada transaksi aktif/kembali yang belum memiliki catatan denda.</string>
+    <string name="fine_preview_total">Perkiraan Total Denda: %1$s</string>
+    <string name="err_url_invalid">Base URL harus diawali http:// atau https:// tanpa spasi</string>
+    <string name="err_email_invalid">Format email tidak valid</string>
+    <string name="err_phone_invalid">Nomor telepon harus 8–15 digit angka</string>
+    <string name="err_nim_digits_only">NIM harus berupa angka (minimal 5 digit)</string>
+    <string name="err_name_letters_only">Nama hanya boleh berisi huruf dan spasi</string>
+    <string name="err_year_range">Tahun terbit harus antara %1$d dan %2$d</string>
+    <string name="err_due_before_loan">Tanggal jatuh tempo tidak boleh sebelum tanggal pinjam</string>
+    <string name="err_choose_loan">Pilih transaksi peminjaman terlebih dahulu</string>
+    <string name="err_fine_total_max">Total denda melebihi batas maksimal sistem</string>
 </resources>
