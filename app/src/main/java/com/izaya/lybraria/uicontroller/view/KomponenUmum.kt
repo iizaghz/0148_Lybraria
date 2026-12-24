@@ -1,55 +1,54 @@
 package com.izaya.lybraria.uicontroller.view
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Inbox
+import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.izaya.lybraria.R
-import com.izaya.lybraria.ui.theme.StatusAmberBg
-import com.izaya.lybraria.ui.theme.StatusAmberText
-import com.izaya.lybraria.ui.theme.StatusBlueBg
-import com.izaya.lybraria.ui.theme.StatusBlueText
-import com.izaya.lybraria.ui.theme.StatusGrayBg
-import com.izaya.lybraria.ui.theme.StatusGrayText
-import com.izaya.lybraria.ui.theme.StatusGreenBg
-import com.izaya.lybraria.ui.theme.StatusGreenText
-import com.izaya.lybraria.ui.theme.StatusRedBg
-import com.izaya.lybraria.ui.theme.StatusRedText
+import com.izaya.lybraria.modeldata.DataDenda
+import com.izaya.lybraria.modeldata.DataPeminjaman
+import com.izaya.lybraria.modeldata.DataRingkasanDasbor
+import com.izaya.lybraria.modeldata.UiText
+import com.izaya.lybraria.ui.theme.*
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.Locale
+
+sealed class UiState<out T> {
+    data object Loading : UiState<Nothing>()
+    data class Content<T>(val data: T) : UiState<T>()
+    data class Empty(val pesan: UiText) : UiState<Nothing>()
+    data class Error(val pesan: UiText) : UiState<Nothing>()
+}
 
 @Composable
 fun LoadingStateView(message: String = stringResource(R.string.loading)) {
@@ -258,4 +257,282 @@ fun formatFileSize(bytes: Long): String {
 
 fun formatDateTime(millis: Long): String {
     return SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.forLanguageTag("id-ID")).format(Date(millis))
+}
+
+object InputFilter {
+    private val EMAIL_REGEX = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
+    private val DISPLAY_DATE_FMT = DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.forLanguageTag("id-ID"))
+    const val MAX_FINE_AMOUNT: Double = 99_999_999.99
+
+    /** Hanya huruf (termasuk huruf beraksen) dan spasi — tanpa angka dan tanpa simbol. */
+    fun lettersAndSpacesOnly(value: String, maxLength: Int = 150): String =
+        value.filter { it.isLetter() || it == ' ' }.take(maxLength)
+
+    /** Nama penulis: huruf, spasi, titik (inisial seperti Robert C. Martin), dan koma (multi-penulis). */
+    fun authorNameOnly(value: String, maxLength: Int = 150): String =
+        value.filter { it.isLetter() || it == ' ' || it == '.' || it == ',' }.take(maxLength)
+
+    /** Nama kategori: huruf, spasi, '&', dan '-' (contoh: Sains & Matematika). */
+    fun categoryNameOnly(value: String, maxLength: Int = 100): String =
+        value.filter { it.isLetter() || it == ' ' || it == '&' || it == '-' }.take(maxLength)
+
+    /** Nama penerbit: huruf, angka, spasi, '.', ',', '&', apostrof, dan '-'. */
+    fun publisherNameOnly(value: String, maxLength: Int = 150): String =
+        value.filter {
+            it.isLetterOrDigit() || it == ' ' || it == '.' || it == ',' || it == '&' || it == '\'' || it == '-'
+        }.take(maxLength)
+
+    /** Hanya angka 0-9. */
+    fun digitsOnly(value: String, maxLength: Int = 20): String =
+        value.filter { it.isDigit() }.take(maxLength)
+
+    /** Kode buku: huruf kapital/angka, '-', dan '_' (contoh: BK-TI-001). */
+    fun bookCodeOnly(value: String, maxLength: Int = 30): String =
+        value.uppercase(Locale.ROOT)
+            .filter { it.isLetterOrDigit() || it == '-' || it == '_' }
+            .take(maxLength)
+
+    /** ISBN: angka, '-', dan huruf X (untuk ISBN-10). */
+    fun isbnOnly(value: String, maxLength: Int = 20): String =
+        value.uppercase(Locale.ROOT)
+            .filter { it.isDigit() || it == '-' || it == 'X' }
+            .take(maxLength)
+
+    /** Lokasi rak: huruf, angka, spasi, '-', '.', '/'. */
+    fun rackLocationOnly(value: String, maxLength: Int = 50): String =
+        value.filter {
+            it.isLetterOrDigit() || it == ' ' || it == '-' || it == '.' || it == '/'
+        }.take(maxLength)
+
+    /** Teks satu baris aman tanpa karakter kontrol/baris baru. */
+    fun singleLineText(value: String, maxLength: Int = 200): String =
+        value.filter { !it.isISOControl() }.take(maxLength)
+
+    /** Teks multi-baris aman dengan batas panjang. */
+    fun multiLineText(value: String, maxLength: Int = 500): String =
+        value.filter { !it.isISOControl() || it == '\n' }.take(maxLength)
+
+    /** Tanpa spasi (untuk email, identifier, atau URL). */
+    fun noWhitespace(value: String, maxLength: Int = 150): String =
+        value.filter { !it.isWhitespace() && !it.isISOControl() }.take(maxLength)
+
+    fun normalizeSpaces(value: String): String =
+        value.trim().replace(Regex("\\s+"), " ")
+
+    fun isValidEmail(email: String): Boolean = EMAIL_REGEX.matches(email.trim())
+
+    fun isValidHttpUrl(url: String): Boolean {
+        val trimmed = url.trim()
+        return (trimmed.startsWith("http://") || trimmed.startsWith("https://")) &&
+            trimmed.length > 10 &&
+            trimmed.none { it.isWhitespace() }
+    }
+
+    fun isPureLettersAndSpaces(value: String): Boolean {
+        val normalized = normalizeSpaces(value)
+        return normalized.isNotEmpty() && normalized.all { it.isLetter() || it == ' ' }
+    }
+
+    fun todayIsoDate(): String = LocalDate.now().toString()
+
+    fun addDaysIsoDate(baseIso: String, days: Long): String {
+        val parsed = runCatching { LocalDate.parse(baseIso) }.getOrElse { LocalDate.now() }
+        return parsed.plusDays(days).toString()
+    }
+
+    fun formatIsoDateDisplay(isoDate: String): String {
+        val parsed = runCatching { LocalDate.parse(isoDate) }.getOrNull() ?: return isoDate
+        return "${parsed.format(DISPLAY_DATE_FMT)} ($isoDate)"
+    }
+
+    fun isoDateToUtcMillis(isoDate: String): Long? = runCatching {
+        LocalDate.parse(isoDate).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    }.getOrNull()
+
+    fun utcMillisToIsoDate(millis: Long): String =
+        Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate().toString()
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LybrariaDatePickerField(
+    label: String,
+    selectedIsoDate: String,
+    onDateSelected: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    var showPicker by remember { mutableStateOf(false) }
+
+    Box(modifier = modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = InputFilter.formatIsoDateDisplay(selectedIsoDate),
+            onValueChange = {},
+            readOnly = true,
+            enabled = enabled,
+            label = { Text(label) },
+            trailingIcon = {
+                IconButton(
+                    onClick = { if (enabled) showPicker = true },
+                    enabled = enabled
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.CalendarMonth,
+                        contentDescription = stringResource(R.string.select_date_desc)
+                    )
+                }
+            },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        if (enabled) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .clickable { showPicker = true }
+            )
+        }
+    }
+
+    if (showPicker) {
+        val pickerState = rememberDatePickerState(
+            initialSelectedDateMillis = InputFilter.isoDateToUtcMillis(selectedIsoDate)
+                ?: InputFilter.isoDateToUtcMillis(InputFilter.todayIsoDate())
+        )
+        DatePickerDialog(
+            onDismissRequest = { showPicker = false },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        pickerState.selectedDateMillis?.let { millis ->
+                            onDateSelected(InputFilter.utcMillisToIsoDate(millis))
+                        }
+                        showPicker = false
+                    }
+                ) {
+                    Text(stringResource(R.string.btn_choose_date))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPicker = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        ) {
+            DatePicker(state = pickerState)
+        }
+    }
+}
+
+@Composable
+fun QuantityStepperField(
+    value: Int,
+    minValue: Int = 1,
+    maxValue: Int,
+    label: String,
+    enabled: Boolean = true,
+    onValueChange: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val safeMax = maxValue.coerceAtLeast(minValue)
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+    ) {
+        FilledTonalIconButton(
+            onClick = { onValueChange((value - 1).coerceAtLeast(minValue)) },
+            enabled = enabled && value > minValue
+        ) {
+            Icon(Icons.Outlined.Remove, contentDescription = stringResource(R.string.btn_decrease_qty))
+        }
+        OutlinedTextField(
+            value = value.toString(),
+            onValueChange = { raw ->
+                val digits = InputFilter.digitsOnly(raw, 4)
+                val parsed = digits.toIntOrNull()
+                if (parsed != null) {
+                    onValueChange(parsed.coerceIn(minValue, safeMax))
+                }
+            },
+            label = { Text(label) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
+            enabled = enabled,
+            modifier = Modifier.weight(1f)
+        )
+        FilledTonalIconButton(
+            onClick = { onValueChange((value + 1).coerceAtMost(safeMax)) },
+            enabled = enabled && value < safeMax
+        ) {
+            Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.btn_increase_qty))
+        }
+    }
+}
+
+object FormatArsip {
+    fun formatBuktiPeminjamanTxt(loan: DataPeminjaman): String = buildString {
+        appendLine("==========================================")
+        appendLine("         BUKTI TRANSAKSI LYBRARIA         ")
+        appendLine("==========================================")
+        appendLine("Kode Peminjaman : ${loan.kodePeminjaman}")
+        appendLine("Status          : ${loan.statusPeminjaman}")
+        appendLine("Anggota         : ${loan.anggotaNama} (${loan.anggotaNim ?: "-"})")
+        appendLine("Judul Buku      : ${loan.bukuJudul}")
+        appendLine("Kode Buku       : ${loan.bukuKode}")
+        appendLine("Jumlah          : ${loan.jumlah} eksemplar")
+        appendLine("Tgl Pengajuan   : ${loan.tanggalPengajuan}")
+        appendLine("Tgl Pinjam      : ${loan.tanggalPinjam ?: "-"}")
+        appendLine("Jatuh Tempo     : ${loan.tanggalJatuhTempo ?: "-"}")
+        appendLine("Tgl Kembali     : ${loan.tanggalKembali ?: "-"}")
+        if (loan.idDenda != null) {
+            appendLine("------------------------------------------")
+            appendLine("Keterlambatan   : ${loan.hariTerlambat ?: 0} hari")
+            appendLine("Total Denda     : ${formatRupiah(loan.totalDenda ?: 0.0)}")
+            appendLine("Status Denda    : ${loan.statusDenda ?: "-"}")
+        }
+        if (!loan.catatan.isNullOrBlank()) {
+            appendLine("Catatan         : ${loan.catatan}")
+        }
+        appendLine("==========================================")
+    }
+
+    fun formatLaporanPeminjamanTxt(loans: List<DataPeminjaman>): String = buildString {
+        appendLine("LAPORAN RIWAYAT PEMINJAMAN LYBRARIA")
+        appendLine("Total Transaksi: ${loans.size}")
+        appendLine("------------------------------------------")
+        loans.forEachIndexed { idx, l ->
+            appendLine("${idx + 1}. [${l.kodePeminjaman}] ${l.bukuJudul}")
+            appendLine("   Anggota: ${l.anggotaNama} (${l.anggotaNim ?: "-"}) | Jumlah: ${l.jumlah}")
+            appendLine("   Status: ${l.statusPeminjaman} | Jatuh Tempo: ${l.tanggalJatuhTempo ?: "-"}")
+        }
+    }
+
+    fun formatLaporanDendaTxt(fines: List<DataDenda>): String = buildString {
+        appendLine("LAPORAN DENDA KETERLAMBATAN LYBRARIA")
+        appendLine("Total Catatan: ${fines.size}")
+        appendLine("------------------------------------------")
+        fines.forEachIndexed { idx, f ->
+            appendLine("${idx + 1}. [${f.kodePeminjaman}] ${f.bukuJudul}")
+            appendLine("   Anggota: ${f.anggotaNama} (${f.anggotaNim ?: "-"})")
+            appendLine("   Terlambat: ${f.hariTerlambat} hari | Total: ${formatRupiah(f.totalDenda)} | Status: ${f.statusDenda}")
+            if (!f.tanggalBayar.isNullOrBlank()) {
+                appendLine("   Tgl Bayar Tunai: ${f.tanggalBayar}")
+            }
+        }
+    }
+
+    fun formatDasborTxt(summary: DataRingkasanDasbor): String = buildString {
+        appendLine("RINGKASAN STATISTIK PERPUSTAKAAN LYBRARIA")
+        appendLine("==========================================")
+        appendLine("Total Buku Aktif          : ${summary.totalBukuAktif}")
+        appendLine("Total Eksemplar Tersedia  : ${summary.totalEksemplarTersedia}")
+        appendLine("Total Kategori            : ${summary.totalKategori}")
+        appendLine("Anggota Aktif             : ${summary.totalAnggotaAktif}")
+        appendLine("Anggota Nonaktif          : ${summary.totalAnggotaNonaktif}")
+        appendLine("Pengajuan Menunggu        : ${summary.peminjamanDiajukan}")
+        appendLine("Sedang Dipinjam           : ${summary.peminjamanDipinjam}")
+        appendLine("Terlambat                 : ${summary.peminjamanTerlambat}")
+        appendLine("Denda Belum Lunas         : ${summary.dendaBelumLunasCount} (${formatRupiah(summary.dendaBelumLunasNominal)})")
+    }
 }
