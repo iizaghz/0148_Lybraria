@@ -1,15 +1,7 @@
 package com.izaya.lybraria.uicontroller.view
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,27 +9,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.outlined.Dns
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,19 +23,19 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.izaya.lybraria.R
+import com.izaya.lybraria.uicontroller.viewmodel.LoginViewModel
+import com.izaya.lybraria.uicontroller.viewmodel.PenyediaViewModel
 
 @Composable
 fun HalamanLogin(
-    onLoginSuccess: (String) -> Unit = {}
+    viewModel: LoginViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
-    var identifier by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var identifierErrorRes by remember { mutableStateOf<Int?>(null) }
-    var passwordErrorRes by remember { mutableStateOf<Int?>(null) }
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     var passwordVisible by remember { mutableStateOf(false) }
     var showServerDialog by remember { mutableStateOf(false) }
-    var baseUrl by remember { mutableStateOf("http://10.0.2.2:3000/") }
 
     Scaffold { innerPadding ->
         Box(
@@ -150,32 +124,28 @@ fun HalamanLogin(
 
                         Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_large)))
 
-                        val idErrorText = identifierErrorRes?.let { stringResource(it) }
+                        val idErrorText = state.identifierError?.asString()
                         OutlinedTextField(
-                            value = identifier,
-                            onValueChange = {
-                                identifier = it
-                                identifierErrorRes = null
-                            },
+                            value = state.identifier,
+                            onValueChange = viewModel::onIdentifierChange,
                             label = { Text(stringResource(R.string.label_identifier)) },
                             placeholder = { Text(stringResource(R.string.placeholder_identifier)) },
                             leadingIcon = { Icon(Icons.Outlined.Person, contentDescription = null) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                             isError = idErrorText != null,
                             supportingText = idErrorText?.let { err -> { Text(err) } },
                             singleLine = true,
+                            enabled = !state.isLoading,
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp)
                         )
 
                         Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
 
-                        val pwErrorText = passwordErrorRes?.let { stringResource(it) }
+                        val pwErrorText = state.passwordError?.asString()
                         OutlinedTextField(
-                            value = password,
-                            onValueChange = {
-                                password = it
-                                passwordErrorRes = null
-                            },
+                            value = state.password,
+                            onValueChange = viewModel::onPasswordChange,
                             label = { Text(stringResource(R.string.label_password)) },
                             leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
                             trailingIcon = {
@@ -193,33 +163,49 @@ fun HalamanLogin(
                             isError = pwErrorText != null,
                             supportingText = pwErrorText?.let { err -> { Text(err) } },
                             singleLine = true,
+                            enabled = !state.isLoading,
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp)
                         )
 
+                        val generalErrorText = state.generalError?.asString()
+                        if (generalErrorText != null) {
+                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
+                            Surface(
+                                color = MaterialTheme.colorScheme.errorContainer,
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = generalErrorText,
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.padding(12.dp)
+                                )
+                            }
+                        }
+
                         Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_large)))
 
                         Button(
-                            onClick = {
-                                val trimmedId = identifier.trim()
-                                val idErr = if (trimmedId.isEmpty()) R.string.err_identifier_required else null
-                                val pwErr = when {
-                                    password.isEmpty() -> R.string.err_password_required
-                                    password.length > 72 -> R.string.err_password_max
-                                    else -> null
-                                }
-                                identifierErrorRes = idErr
-                                passwordErrorRes = pwErr
-                                if (idErr == null && pwErr == null) {
-                                    onLoginSuccess(trimmedId)
-                                }
-                            },
+                            onClick = viewModel::submitLogin,
+                            enabled = !state.isLoading,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(50.dp),
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text(stringResource(R.string.btn_login), fontWeight = FontWeight.SemiBold)
+                            if (state.isLoading) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(22.dp),
+                                    strokeWidth = 2.5.dp,
+                                    color = MaterialTheme.colorScheme.onPrimary
+                                )
+                                Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_small)))
+                                Text(stringResource(R.string.processing))
+                            } else {
+                                Text(stringResource(R.string.btn_login), fontWeight = FontWeight.SemiBold)
+                            }
                         }
                     }
                 }
@@ -238,7 +224,8 @@ fun HalamanLogin(
     }
 
     if (showServerDialog) {
-        var urlInput by remember { mutableStateOf(baseUrl) }
+        var urlInput by remember { mutableStateOf(state.baseUrl) }
+        var urlErrorRes by remember { mutableStateOf<Int?>(null) }
         AlertDialog(
             onDismissRequest = { showServerDialog = false },
             title = { Text(stringResource(R.string.server_dialog_title), fontWeight = FontWeight.Bold) },
@@ -252,8 +239,14 @@ fun HalamanLogin(
                     Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
                     OutlinedTextField(
                         value = urlInput,
-                        onValueChange = { urlInput = it },
+                        onValueChange = {
+                            urlInput = InputFilter.noWhitespace(it, 200)
+                            urlErrorRes = null
+                        },
                         label = { Text(stringResource(R.string.label_base_url)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                        isError = urlErrorRes != null,
+                        supportingText = urlErrorRes?.let { res -> { Text(stringResource(res)) } },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -261,10 +254,11 @@ fun HalamanLogin(
             },
             confirmButton = {
                 Button(onClick = {
-                    if (urlInput.isNotBlank()) {
-                        baseUrl = urlInput.trim()
+                    if (viewModel.updateBaseUrl(urlInput)) {
+                        showServerDialog = false
+                    } else {
+                        urlErrorRes = R.string.err_url_invalid
                     }
-                    showServerDialog = false
                 }) {
                     Text(stringResource(R.string.save))
                 }
