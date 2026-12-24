@@ -1,17 +1,7 @@
 package com.izaya.lybraria.uicontroller.view
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,21 +9,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,19 +19,35 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.izaya.lybraria.R
+import com.izaya.lybraria.modeldata.DataAnggota
+import com.izaya.lybraria.uicontroller.viewmodel.AnggotaViewModel
+import com.izaya.lybraria.uicontroller.viewmodel.PenyediaViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HalamanProfilAnggota(
-    user: ItemAnggotaUi = sampleAnggotaUi().first(),
-    onLogout: () -> Unit = {}
+    viewModel: AnggotaViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
+    val profileState by viewModel.profileState.collectAsStateWithLifecycle()
     var showLogoutConfirm by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        viewModel.loadProfile()
+    }
 
     Scaffold(
         topBar = {
-            LybrariaTopAppBar(title = stringResource(R.string.title_profile))
+            LybrariaTopAppBar(
+                title = stringResource(R.string.title_profile),
+                actions = {
+                    IconButton(onClick = viewModel::loadProfile) {
+                        Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.refresh))
+                    }
+                }
+            )
         }
     ) { innerPadding ->
         Box(
@@ -61,10 +55,15 @@ fun HalamanProfilAnggota(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            IsiProfil(
-                user = user,
-                onLogoutClick = { showLogoutConfirm = true }
-            )
+            when (val state = profileState) {
+                is UiState.Loading -> LoadingStateView(stringResource(R.string.loading_profile))
+                is UiState.Error -> ErrorStateView(state.pesan.asString(), onRetry = viewModel::loadProfile)
+                is UiState.Empty -> EmptyStateView(state.pesan.asString())
+                is UiState.Content -> IsiProfil(
+                    user = state.data,
+                    onLogoutClick = { showLogoutConfirm = true }
+                )
+            }
         }
     }
 
@@ -76,7 +75,7 @@ fun HalamanProfilAnggota(
             isDestructive = true,
             onConfirm = {
                 showLogoutConfirm = false
-                onLogout()
+                viewModel.logout()
             },
             onDismiss = { showLogoutConfirm = false }
         )
@@ -85,7 +84,7 @@ fun HalamanProfilAnggota(
 
 @Composable
 private fun IsiProfil(
-    user: ItemAnggotaUi,
+    user: DataAnggota,
     onLogoutClick: () -> Unit
 ) {
     val dash = stringResource(R.string.dash)
@@ -153,9 +152,9 @@ private fun IsiProfil(
 
         Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_large)))
 
-        Button(
+        OutlinedButton(
             onClick = onLogoutClick,
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp),
@@ -174,15 +173,7 @@ private fun BarisProfil(label: String, value: String) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold
-        )
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
     }
 }

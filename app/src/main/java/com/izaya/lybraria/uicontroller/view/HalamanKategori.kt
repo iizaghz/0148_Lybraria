@@ -1,14 +1,6 @@
 package com.izaya.lybraria.uicontroller.view
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,72 +8,40 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.izaya.lybraria.R
-import kotlinx.coroutines.launch
-
-data class ItemKategoriUi(
-    val idKategori: Int,
-    val namaKategori: String,
-    val deskripsi: String? = null,
-    val jumlahBuku: Int = 0
-)
-
-fun sampleKategoriUi(): List<ItemKategoriUi> = listOf(
-    ItemKategoriUi(1, "Pemrograman", "Buku algoritma, struktur data, dan pengembangan perangkat lunak", 2),
-    ItemKategoriUi(2, "Basis Data", "Perancangan basis data relasional, SQL, dan administrasi DBMS", 1),
-    ItemKategoriUi(3, "Jaringan Komputer", "Arsitektur jaringan, protokol TCP/IP, dan keamanan jaringan", 1),
-    ItemKategoriUi(4, "Kecerdasan Buatan", "Machine learning, deep learning, dan sistem cerdas", 0)
-)
+import com.izaya.lybraria.modeldata.DataKategori
+import com.izaya.lybraria.uicontroller.viewmodel.KategoriViewModel
+import com.izaya.lybraria.uicontroller.viewmodel.PenyediaViewModel
 
 @Composable
-fun HalamanKategori() {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+fun HalamanKategori(
+    viewModel: KategoriViewModel = viewModel(factory = PenyediaViewModel.Factory)
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
+    val isSubmitting by viewModel.isSubmitting.collectAsStateWithLifecycle()
+    val feedback by viewModel.feedback.collectAsStateWithLifecycle()
+    val feedbackText = feedback?.asString()
+
     val snackbarHostState = remember { SnackbarHostState() }
-
-    val categories = remember { mutableStateListOf<ItemKategoriUi>().apply { addAll(sampleKategoriUi()) } }
-    var searchQuery by remember { mutableStateOf("") }
     var showCreateDialog by remember { mutableStateOf(false) }
-    var categoryToEdit by remember { mutableStateOf<ItemKategoriUi?>(null) }
-    var categoryToDelete by remember { mutableStateOf<ItemKategoriUi?>(null) }
+    var categoryToEdit by remember { mutableStateOf<DataKategori?>(null) }
+    var categoryToDelete by remember { mutableStateOf<DataKategori?>(null) }
 
-    val filteredCategories = remember(categories.toList(), searchQuery) {
-        val q = searchQuery.trim()
-        if (q.isEmpty()) {
-            categories.toList()
-        } else {
-            categories.filter {
-                it.namaKategori.contains(q, ignoreCase = true) ||
-                    (it.deskripsi?.contains(q, ignoreCase = true) == true)
-            }
+    LaunchedEffect(feedbackText) {
+        feedbackText?.let {
+            snackbarHostState.showSnackbar(it)
+            viewModel.clearFeedback()
         }
     }
 
@@ -102,64 +62,67 @@ fun HalamanKategori() {
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
             SearchBarField(
                 value = searchQuery,
-                onValueChange = { searchQuery = it },
+                onValueChange = viewModel::onSearchChange,
                 placeholder = stringResource(R.string.search_categories_placeholder)
             )
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
 
-            if (filteredCategories.isEmpty()) {
-                EmptyStateView(
-                    message = stringResource(R.string.empty_categories),
-                    actionLabel = stringResource(R.string.clear),
-                    onAction = { searchQuery = "" }
+            when (val state = uiState) {
+                is UiState.Loading -> LoadingStateView(stringResource(R.string.loading_categories))
+                is UiState.Empty -> EmptyStateView(
+                    message = state.pesan.asString(),
+                    actionLabel = stringResource(R.string.refresh),
+                    onAction = viewModel::loadCategories
                 )
-            } else {
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                    contentPadding = PaddingValues(bottom = 84.dp)
-                ) {
-                    items(filteredCategories, key = { it.idKategori }) { cat ->
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(14.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(14.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                is UiState.Error -> ErrorStateView(state.pesan.asString(), viewModel::loadCategories)
+                is UiState.Content -> {
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        contentPadding = PaddingValues(bottom = 84.dp)
+                    ) {
+                        items(state.data, key = { it.idKategori }) { cat ->
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                             ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = cat.namaKategori,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    if (!cat.deskripsi.isNullOrBlank()) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(14.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = cat.deskripsi,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            text = cat.namaKategori,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        if (!cat.deskripsi.isNullOrBlank()) {
+                                            Text(
+                                                text = cat.deskripsi,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(
+                                            text = stringResource(R.string.category_book_count, cat.jumlahBuku),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.primary
                                         )
                                     }
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Text(
-                                        text = stringResource(R.string.category_book_count, cat.jumlahBuku),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                                IconButton(onClick = { categoryToEdit = cat }) {
-                                    Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.edit))
-                                }
-                                IconButton(onClick = { categoryToDelete = cat }) {
-                                    Icon(
-                                        Icons.Outlined.Delete,
-                                        contentDescription = stringResource(R.string.delete),
-                                        tint = MaterialTheme.colorScheme.error
-                                    )
+                                    IconButton(onClick = { categoryToEdit = cat }) {
+                                        Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.edit))
+                                    }
+                                    IconButton(onClick = { categoryToDelete = cat }) {
+                                        Icon(
+                                            Icons.Outlined.Delete,
+                                            contentDescription = stringResource(R.string.delete),
+                                            tint = MaterialTheme.colorScheme.error
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -191,7 +154,7 @@ fun HalamanKategori() {
                     OutlinedTextField(
                         value = nama,
                         onValueChange = {
-                            nama = it
+                            nama = InputFilter.categoryNameOnly(it, 100)
                             errorRes = null
                         },
                         label = { Text(stringResource(R.string.label_category_name)) },
@@ -200,62 +163,42 @@ fun HalamanKategori() {
                     )
                     OutlinedTextField(
                         value = deskripsi,
-                        onValueChange = { deskripsi = it },
+                        onValueChange = { deskripsi = InputFilter.multiLineText(it, 300) },
                         label = { Text(stringResource(R.string.label_description_optional)) },
                         modifier = Modifier.fillMaxWidth()
                     )
                     errorRes?.let { resId ->
-                        Text(
-                            text = stringResource(resId),
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall
-                        )
+                        Text(stringResource(resId), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     }
                 }
             },
             confirmButton = {
                 Button(
+                    enabled = !isSubmitting,
                     onClick = {
-                        val trimmedName = nama.trim()
-                        val trimmedDesc = deskripsi.trim().ifEmpty { null }
-                        if (trimmedName.isEmpty()) {
+                        val normalizedName = InputFilter.normalizeSpaces(nama)
+                        val cleanDesc = deskripsi.trim().ifEmpty { null }
+                        if (normalizedName.isEmpty()) {
                             errorRes = R.string.err_category_name_required
                         } else if (editing == null) {
-                            val nextId = (categories.maxOfOrNull { it.idKategori } ?: 0) + 1
-                            categories.add(ItemKategoriUi(nextId, trimmedName, trimmedDesc, 0))
-                            showCreateDialog = false
-                            scope.launch {
-                                snackbarHostState.showSnackbar(
-                                    context.getString(R.string.msg_category_created, trimmedName)
-                                )
+                            viewModel.createCategory(normalizedName, cleanDesc) {
+                                showCreateDialog = false
                             }
                         } else {
-                            val idx = categories.indexOfFirst { it.idKategori == editing.idKategori }
-                            if (idx >= 0) {
-                                categories[idx] = editing.copy(
-                                    namaKategori = trimmedName,
-                                    deskripsi = trimmedDesc
-                                )
-                            }
-                            categoryToEdit = null
-                            scope.launch {
-                                snackbarHostState.showSnackbar(
-                                    context.getString(R.string.msg_category_updated, trimmedName)
-                                )
+                            viewModel.updateCategory(editing.idKategori, normalizedName, cleanDesc) {
+                                categoryToEdit = null
                             }
                         }
                     }
                 ) {
-                    Text(stringResource(R.string.save))
+                    Text(stringResource(if (isSubmitting) R.string.saving else R.string.save))
                 }
             },
             dismissButton = {
                 TextButton(onClick = {
                     showCreateDialog = false
                     categoryToEdit = null
-                }) {
-                    Text(stringResource(R.string.cancel))
-                }
+                }) { Text(stringResource(R.string.cancel)) }
             }
         )
     }
@@ -267,11 +210,8 @@ fun HalamanKategori() {
             confirmText = stringResource(R.string.delete),
             isDestructive = true,
             onConfirm = {
-                categories.removeAll { it.idKategori == cat.idKategori }
+                viewModel.deleteCategory(cat.idKategori)
                 categoryToDelete = null
-                scope.launch {
-                    snackbarHostState.showSnackbar(context.getString(R.string.msg_category_deleted))
-                }
             },
             onDismiss = { categoryToDelete = null }
         )

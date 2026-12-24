@@ -1,16 +1,7 @@
 package com.izaya.lybraria.uicontroller.view
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -19,141 +10,51 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.izaya.lybraria.R
-import kotlinx.coroutines.launch
-
-data class ItemBukuUi(
-    val idBuku: Int,
-    val idKategori: Int,
-    val namaKategori: String,
-    val kodeBuku: String,
-    val isbn: String? = null,
-    val judul: String,
-    val penulis: String,
-    val penerbit: String,
-    val tahunTerbit: Int,
-    val stokTotal: Int,
-    val stokTersedia: Int,
-    val lokasiRak: String? = null,
-    val deskripsi: String? = null
-)
-
-fun sampleBukuUi(): List<ItemBukuUi> = listOf(
-    ItemBukuUi(
-        idBuku = 1,
-        idKategori = 1,
-        namaKategori = "Pemrograman",
-        kodeBuku = "BK-001",
-        isbn = "978-602-001-001-1",
-        judul = "Kotlin & Jetpack Compose Modern",
-        penulis = "Andi Pratama",
-        penerbit = "Informatika Kampus",
-        tahunTerbit = 2025,
-        stokTotal = 6,
-        stokTersedia = 5,
-        lokasiRak = "Rak A-01",
-        deskripsi = "Panduan praktis membangun antarmuka Android modern menggunakan Kotlin dan Jetpack Compose."
-    ),
-    ItemBukuUi(
-        idBuku = 2,
-        idKategori = 2,
-        namaKategori = "Basis Data",
-        kodeBuku = "BK-002",
-        isbn = "978-602-001-002-8",
-        judul = "Sistem Basis Data PostgreSQL",
-        penulis = "Budi Santoso",
-        penerbit = "Pustaka Sains",
-        tahunTerbit = 2024,
-        stokTotal = 5,
-        stokTersedia = 4,
-        lokasiRak = "Rak B-02",
-        deskripsi = "Konsep ERD, normalisasi, transaksi ACID, serta optimasi query PostgreSQL."
-    ),
-    ItemBukuUi(
-        idBuku = 3,
-        idKategori = 3,
-        namaKategori = "Jaringan Komputer",
-        kodeBuku = "BK-003",
-        isbn = "978-602-001-003-5",
-        judul = "Arsitektur Jaringan & Keamanan",
-        penulis = "Citra Lestari",
-        penerbit = "Graha Teknologi",
-        tahunTerbit = 2023,
-        stokTotal = 3,
-        stokTersedia = 0,
-        lokasiRak = "Rak C-04",
-        deskripsi = "Dasar protokol jaringan komputer, routing, serta keamanan layanan REST API."
-    )
-)
+import com.izaya.lybraria.modeldata.BukuRequest
+import com.izaya.lybraria.modeldata.DataBuku
+import com.izaya.lybraria.modeldata.DataKategori
+import com.izaya.lybraria.uicontroller.viewmodel.BukuViewModel
+import com.izaya.lybraria.uicontroller.viewmodel.PenyediaViewModel
+import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HalamanBuku(
     isAdmin: Boolean,
-    showTopBar: Boolean = true
+    showTopBar: Boolean = true,
+    viewModel: BukuViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+    val booksState by viewModel.booksState.collectAsStateWithLifecycle()
+    val categories by viewModel.categories.collectAsStateWithLifecycle()
+    val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
+    val selectedCategoryId by viewModel.selectedCategoryId.collectAsStateWithLifecycle()
+    val isSubmitting by viewModel.isSubmitting.collectAsStateWithLifecycle()
+    val feedback by viewModel.feedback.collectAsStateWithLifecycle()
+    val feedbackText = feedback?.asString()
+
     val snackbarHostState = remember { SnackbarHostState() }
-
-    val categories = remember { sampleKategoriUi() }
-    val books = remember { mutableStateListOf<ItemBukuUi>().apply { addAll(sampleBukuUi()) } }
-    var searchQuery by remember { mutableStateOf("") }
-    var selectedCategoryId by remember { mutableStateOf<Int?>(null) }
-    var selectedBookForDetail by remember { mutableStateOf<ItemBukuUi?>(null) }
-    var bookToEdit by remember { mutableStateOf<ItemBukuUi?>(null) }
+    var selectedBookForDetail by remember { mutableStateOf<DataBuku?>(null) }
+    var bookToEdit by remember { mutableStateOf<DataBuku?>(null) }
     var showCreateDialog by remember { mutableStateOf(false) }
-    var bookToDelete by remember { mutableStateOf<ItemBukuUi?>(null) }
+    var bookToDelete by remember { mutableStateOf<DataBuku?>(null) }
 
-    val filteredBooks = remember(books.toList(), searchQuery, selectedCategoryId) {
-        val q = searchQuery.trim()
-        books.filter { book ->
-            val matchCategory = selectedCategoryId == null || book.idKategori == selectedCategoryId
-            val matchQuery = q.isEmpty() ||
-                book.judul.contains(q, ignoreCase = true) ||
-                book.penulis.contains(q, ignoreCase = true) ||
-                book.kodeBuku.contains(q, ignoreCase = true) ||
-                (book.isbn?.contains(q, ignoreCase = true) == true)
-            matchCategory && matchQuery
+    LaunchedEffect(feedbackText) {
+        feedbackText?.let {
+            snackbarHostState.showSnackbar(it)
+            viewModel.clearFeedback()
         }
     }
 
@@ -161,7 +62,12 @@ fun HalamanBuku(
         topBar = {
             if (showTopBar) {
                 LybrariaTopAppBar(
-                    title = stringResource(if (isAdmin) R.string.title_books_admin else R.string.title_books_member)
+                    title = stringResource(if (isAdmin) R.string.title_books_admin else R.string.title_books_member),
+                    actions = {
+                        IconButton(onClick = viewModel::refreshAll) {
+                            Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.refresh))
+                        }
+                    }
                 )
             }
         },
@@ -183,7 +89,7 @@ fun HalamanBuku(
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
             SearchBarField(
                 value = searchQuery,
-                onValueChange = { searchQuery = it },
+                onValueChange = viewModel::onSearchChange,
                 placeholder = stringResource(R.string.search_books_placeholder)
             )
 
@@ -196,14 +102,14 @@ fun HalamanBuku(
                 item {
                     FilterChip(
                         selected = selectedCategoryId == null,
-                        onClick = { selectedCategoryId = null },
+                        onClick = { viewModel.onCategorySelected(null) },
                         label = { Text(stringResource(R.string.all)) }
                     )
                 }
                 items(categories, key = { it.idKategori }) { cat ->
                     FilterChip(
                         selected = selectedCategoryId == cat.idKategori,
-                        onClick = { selectedCategoryId = cat.idKategori },
+                        onClick = { viewModel.onCategorySelected(cat.idKategori) },
                         label = { Text(cat.namaKategori) }
                     )
                 }
@@ -211,28 +117,28 @@ fun HalamanBuku(
 
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
 
-            if (filteredBooks.isEmpty()) {
-                EmptyStateView(
-                    message = stringResource(R.string.empty_books),
-                    actionLabel = stringResource(R.string.clear),
-                    onAction = {
-                        searchQuery = ""
-                        selectedCategoryId = null
-                    }
+            when (val state = booksState) {
+                is UiState.Loading -> LoadingStateView(stringResource(R.string.loading_books))
+                is UiState.Empty -> EmptyStateView(
+                    message = state.pesan.asString(),
+                    actionLabel = stringResource(R.string.refresh),
+                    onAction = viewModel::refreshAll
                 )
-            } else {
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                    contentPadding = PaddingValues(bottom = 84.dp)
-                ) {
-                    items(filteredBooks, key = { it.idBuku }) { book ->
-                        KartuBuku(
-                            book = book,
-                            isAdmin = isAdmin,
-                            onClick = { selectedBookForDetail = book },
-                            onEdit = { bookToEdit = book },
-                            onDelete = { bookToDelete = book }
-                        )
+                is UiState.Error -> ErrorStateView(state.pesan.asString(), viewModel::refreshAll)
+                is UiState.Content -> {
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        contentPadding = PaddingValues(bottom = 84.dp)
+                    ) {
+                        items(state.data, key = { it.idBuku }) { book ->
+                            KartuBuku(
+                                book = book,
+                                isAdmin = isAdmin,
+                                onClick = { selectedBookForDetail = book },
+                                onEdit = { bookToEdit = book },
+                                onDelete = { bookToDelete = book }
+                            )
+                        }
                     }
                 }
             }
@@ -243,13 +149,11 @@ fun HalamanBuku(
         DialogDetailBuku(
             book = book,
             isAdmin = isAdmin,
+            isSubmitting = isSubmitting,
             onDismiss = { selectedBookForDetail = null },
-            onRequestLoan = { _, _ ->
-                selectedBookForDetail = null
-                scope.launch {
-                    snackbarHostState.showSnackbar(
-                        context.getString(R.string.msg_loan_requested, book.kodeBuku)
-                    )
+            onRequestLoan = { jumlah, catatan ->
+                viewModel.requestLoan(book.idBuku, jumlah, catatan) {
+                    selectedBookForDetail = null
                 }
             }
         )
@@ -259,32 +163,17 @@ fun HalamanBuku(
         DialogFormBuku(
             existingBook = bookToEdit,
             categories = categories,
+            isSubmitting = isSubmitting,
             onDismiss = {
                 showCreateDialog = false
                 bookToEdit = null
             },
-            onSubmit = { submitted ->
+            onSubmit = { req ->
                 val editing = bookToEdit
                 if (editing == null) {
-                    val nextId = (books.maxOfOrNull { it.idBuku } ?: 0) + 1
-                    books.add(0, submitted.copy(idBuku = nextId))
-                    showCreateDialog = false
-                    scope.launch {
-                        snackbarHostState.showSnackbar(
-                            context.getString(R.string.msg_book_created, submitted.judul)
-                        )
-                    }
+                    viewModel.createBook(req) { showCreateDialog = false }
                 } else {
-                    val idx = books.indexOfFirst { it.idBuku == editing.idBuku }
-                    if (idx >= 0) {
-                        books[idx] = submitted.copy(idBuku = editing.idBuku)
-                    }
-                    bookToEdit = null
-                    scope.launch {
-                        snackbarHostState.showSnackbar(
-                            context.getString(R.string.msg_book_updated, submitted.judul)
-                        )
-                    }
+                    viewModel.updateBook(editing.idBuku, req) { bookToEdit = null }
                 }
             }
         )
@@ -297,11 +186,8 @@ fun HalamanBuku(
             confirmText = stringResource(R.string.btn_deactivate),
             isDestructive = true,
             onConfirm = {
-                books.removeAll { it.idBuku == book.idBuku }
+                viewModel.deleteBook(book.idBuku)
                 bookToDelete = null
-                scope.launch {
-                    snackbarHostState.showSnackbar(context.getString(R.string.msg_book_deleted))
-                }
             },
             onDismiss = { bookToDelete = null }
         )
@@ -310,7 +196,7 @@ fun HalamanBuku(
 
 @Composable
 private fun KartuBuku(
-    book: ItemBukuUi,
+    book: DataBuku,
     isAdmin: Boolean,
     onClick: () -> Unit,
     onEdit: () -> Unit,
@@ -392,13 +278,14 @@ private fun KartuBuku(
 
 @Composable
 private fun DialogDetailBuku(
-    book: ItemBukuUi,
+    book: DataBuku,
     isAdmin: Boolean,
+    isSubmitting: Boolean,
     onDismiss: () -> Unit,
     onRequestLoan: (Int, String?) -> Unit
 ) {
     val dash = stringResource(R.string.dash)
-    var jumlahStr by remember { mutableStateOf("1") }
+    var jumlah by remember(book.idBuku) { mutableIntStateOf(1) }
     var catatan by remember { mutableStateOf("") }
     var localErrorRes by remember { mutableStateOf<Int?>(null) }
 
@@ -433,23 +320,22 @@ private fun DialogDetailBuku(
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold
                     )
-                    OutlinedTextField(
-                        value = jumlahStr,
+                    QuantityStepperField(
+                        value = jumlah,
+                        minValue = 1,
+                        maxValue = book.stokTersedia.coerceAtLeast(1),
+                        label = stringResource(R.string.label_loan_qty),
+                        enabled = book.stokTersedia > 0 && !isSubmitting,
                         onValueChange = {
-                            jumlahStr = it.filter { ch -> ch.isDigit() }
+                            jumlah = it
                             localErrorRes = null
-                        },
-                        label = { Text(stringResource(R.string.label_loan_qty)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        enabled = book.stokTersedia > 0,
-                        modifier = Modifier.fillMaxWidth()
+                        }
                     )
                     OutlinedTextField(
                         value = catatan,
-                        onValueChange = { catatan = it },
+                        onValueChange = { catatan = InputFilter.multiLineText(it, 250) },
                         label = { Text(stringResource(R.string.label_note_optional)) },
-                        enabled = book.stokTersedia > 0,
+                        enabled = book.stokTersedia > 0 && !isSubmitting,
                         modifier = Modifier.fillMaxWidth()
                     )
                     localErrorRes?.let { resId ->
@@ -473,17 +359,16 @@ private fun DialogDetailBuku(
         confirmButton = {
             if (!isAdmin) {
                 Button(
-                    enabled = book.stokTersedia > 0,
+                    enabled = book.stokTersedia > 0 && !isSubmitting,
                     onClick = {
-                        val qty = jumlahStr.toIntOrNull()
                         when {
-                            qty == null || qty < 1 -> localErrorRes = R.string.err_qty_min
-                            qty > book.stokTersedia -> localErrorRes = R.string.err_qty_exceeds_stock
-                            else -> onRequestLoan(qty, catatan.trim().ifEmpty { null })
+                            jumlah < 1 -> localErrorRes = R.string.err_qty_min
+                            jumlah > book.stokTersedia -> localErrorRes = R.string.err_qty_exceeds_stock
+                            else -> onRequestLoan(jumlah, catatan.trim().ifEmpty { null })
                         }
                     }
                 ) {
-                    Text(stringResource(R.string.btn_request_loan))
+                    Text(stringResource(if (isSubmitting) R.string.sending else R.string.btn_request_loan))
                 }
             } else {
                 Button(onClick = onDismiss) { Text(stringResource(R.string.close)) }
@@ -500,17 +385,19 @@ private fun DialogDetailBuku(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DialogFormBuku(
-    existingBook: ItemBukuUi?,
-    categories: List<ItemKategoriUi>,
+    existingBook: DataBuku?,
+    categories: List<DataKategori>,
+    isSubmitting: Boolean,
     onDismiss: () -> Unit,
-    onSubmit: (ItemBukuUi) -> Unit
+    onSubmit: (BukuRequest) -> Unit
 ) {
+    val maxValidYear = LocalDate.now().year + 1
     var kodeBuku by remember { mutableStateOf(existingBook?.kodeBuku ?: "") }
     var isbn by remember { mutableStateOf(existingBook?.isbn ?: "") }
     var judul by remember { mutableStateOf(existingBook?.judul ?: "") }
     var penulis by remember { mutableStateOf(existingBook?.penulis ?: "") }
     var penerbit by remember { mutableStateOf(existingBook?.penerbit ?: "") }
-    var tahunTerbit by remember { mutableStateOf(existingBook?.tahunTerbit?.toString() ?: "2026") }
+    var tahunTerbit by remember { mutableStateOf(existingBook?.tahunTerbit?.toString() ?: LocalDate.now().year.toString()) }
     var stokTotal by remember { mutableStateOf(existingBook?.stokTotal?.toString() ?: "1") }
     var lokasiRak by remember { mutableStateOf(existingBook?.lokasiRak ?: "") }
     var deskripsi by remember { mutableStateOf(existingBook?.deskripsi ?: "") }
@@ -520,8 +407,7 @@ private fun DialogFormBuku(
     var catMenuExpanded by remember { mutableStateOf(false) }
     var errorRes by remember { mutableStateOf<Int?>(null) }
 
-    val selectedCat = categories.firstOrNull { it.idKategori == selectedCatId }
-    val selectedCatName = selectedCat?.namaKategori
+    val selectedCatName = categories.firstOrNull { it.idKategori == selectedCatId }?.namaKategori
         ?: stringResource(R.string.placeholder_choose_category)
 
     AlertDialog(
@@ -537,11 +423,42 @@ private fun DialogFormBuku(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
             ) {
-                OutlinedTextField(value = kodeBuku, onValueChange = { kodeBuku = it; errorRes = null }, label = { Text(stringResource(R.string.label_book_code)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = isbn, onValueChange = { isbn = it }, label = { Text(stringResource(R.string.label_isbn)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = judul, onValueChange = { judul = it; errorRes = null }, label = { Text(stringResource(R.string.label_book_title)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = penulis, onValueChange = { penulis = it; errorRes = null }, label = { Text(stringResource(R.string.label_author)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = penerbit, onValueChange = { penerbit = it; errorRes = null }, label = { Text(stringResource(R.string.label_publisher)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(
+                    value = kodeBuku,
+                    onValueChange = { kodeBuku = InputFilter.bookCodeOnly(it, 30); errorRes = null },
+                    label = { Text(stringResource(R.string.label_book_code)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = isbn,
+                    onValueChange = { isbn = InputFilter.isbnOnly(it, 20) },
+                    label = { Text(stringResource(R.string.label_isbn)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = judul,
+                    onValueChange = { judul = InputFilter.singleLineText(it, 200); errorRes = null },
+                    label = { Text(stringResource(R.string.label_book_title)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = penulis,
+                    onValueChange = { penulis = InputFilter.authorNameOnly(it, 150); errorRes = null },
+                    label = { Text(stringResource(R.string.label_author)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = penerbit,
+                    onValueChange = { penerbit = InputFilter.publisherNameOnly(it, 150); errorRes = null },
+                    label = { Text(stringResource(R.string.label_publisher)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
 
                 ExposedDropdownMenuBox(expanded = catMenuExpanded, onExpandedChange = { catMenuExpanded = !catMenuExpanded }) {
                     OutlinedTextField(
@@ -570,7 +487,7 @@ private fun DialogFormBuku(
                 Row(horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))) {
                     OutlinedTextField(
                         value = tahunTerbit,
-                        onValueChange = { tahunTerbit = it.filter { c -> c.isDigit() }; errorRes = null },
+                        onValueChange = { tahunTerbit = InputFilter.digitsOnly(it, 4); errorRes = null },
                         label = { Text(stringResource(R.string.label_year)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
@@ -578,45 +495,63 @@ private fun DialogFormBuku(
                     )
                     OutlinedTextField(
                         value = stokTotal,
-                        onValueChange = { stokTotal = it.filter { c -> c.isDigit() }; errorRes = null },
+                        onValueChange = { stokTotal = InputFilter.digitsOnly(it, 5); errorRes = null },
                         label = { Text(stringResource(R.string.label_stock_total)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
                 }
-                OutlinedTextField(value = lokasiRak, onValueChange = { lokasiRak = it }, label = { Text(stringResource(R.string.label_rack)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = deskripsi, onValueChange = { deskripsi = it }, label = { Text(stringResource(R.string.label_description)) }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(
+                    value = lokasiRak,
+                    onValueChange = { lokasiRak = InputFilter.rackLocationOnly(it, 50) },
+                    label = { Text(stringResource(R.string.label_rack)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = deskripsi,
+                    onValueChange = { deskripsi = InputFilter.multiLineText(it, 500) },
+                    label = { Text(stringResource(R.string.label_description)) },
+                    modifier = Modifier.fillMaxWidth()
+                )
 
                 errorRes?.let { resId ->
-                    Text(stringResource(resId), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    val errText = if (resId == R.string.err_year_range) {
+                        stringResource(resId, 1900, maxValidYear)
+                    } else {
+                        stringResource(resId)
+                    }
+                    Text(errText, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 }
             }
         },
         confirmButton = {
             Button(
+                enabled = !isSubmitting,
                 onClick = {
                     val tahun = tahunTerbit.toIntOrNull()
                     val stok = stokTotal.toIntOrNull()
+                    val cleanKode = kodeBuku.trim()
+                    val cleanJudul = InputFilter.normalizeSpaces(judul)
+                    val cleanPenulis = InputFilter.normalizeSpaces(penulis)
+                    val cleanPenerbit = InputFilter.normalizeSpaces(penerbit)
                     when {
-                        kodeBuku.isBlank() || judul.isBlank() || penulis.isBlank() || penerbit.isBlank() ->
+                        cleanKode.isEmpty() || cleanJudul.isEmpty() || cleanPenulis.isEmpty() || cleanPenerbit.isEmpty() ->
                             errorRes = R.string.err_book_required_fields
-                        selectedCat == null -> errorRes = R.string.err_category_required
-                        tahun == null || tahun < 1000 || tahun > 9999 -> errorRes = R.string.err_year_invalid
+                        selectedCatId <= 0 -> errorRes = R.string.err_category_required
+                        tahun == null || tahun !in 1900..maxValidYear -> errorRes = R.string.err_year_range
                         stok == null || stok < 0 -> errorRes = R.string.err_stock_invalid
                         else -> onSubmit(
-                            ItemBukuUi(
-                                idBuku = existingBook?.idBuku ?: 0,
-                                idKategori = selectedCat.idKategori,
-                                namaKategori = selectedCat.namaKategori,
-                                kodeBuku = kodeBuku.trim(),
+                            BukuRequest(
+                                idKategori = selectedCatId,
+                                kodeBuku = cleanKode,
                                 isbn = isbn.trim().ifEmpty { null },
-                                judul = judul.trim(),
-                                penulis = penulis.trim(),
-                                penerbit = penerbit.trim(),
+                                judul = cleanJudul,
+                                penulis = cleanPenulis,
+                                penerbit = cleanPenerbit,
                                 tahunTerbit = tahun,
                                 stokTotal = stok,
-                                stokTersedia = stok,
                                 lokasiRak = lokasiRak.trim().ifEmpty { null },
                                 deskripsi = deskripsi.trim().ifEmpty { null }
                             )
@@ -624,7 +559,7 @@ private fun DialogFormBuku(
                     }
                 }
             ) {
-                Text(stringResource(R.string.save))
+                Text(stringResource(if (isSubmitting) R.string.saving else R.string.save))
             }
         },
         dismissButton = {

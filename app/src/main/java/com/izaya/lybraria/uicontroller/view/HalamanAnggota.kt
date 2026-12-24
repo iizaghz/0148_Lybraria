@@ -1,15 +1,6 @@
 package com.izaya.lybraria.uicontroller.view
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -21,112 +12,53 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.izaya.lybraria.R
-import kotlinx.coroutines.launch
-
-data class ItemAnggotaUi(
-    val idAnggota: Int,
-    val nim: String? = null,
-    val namaLengkap: String,
-    val email: String,
-    val programStudi: String? = null,
-    val noTelepon: String? = null,
-    val statusAkun: String = "AKTIF",
-    val jumlahPeminjamanAktif: Int = 0,
-    val jumlahDendaBelumLunas: Int = 0
-)
-
-fun sampleAnggotaUi(): List<ItemAnggotaUi> = listOf(
-    ItemAnggotaUi(
-        idAnggota = 2,
-        nim = "2300018148",
-        namaLengkap = "Sukma Hawa Iza Ghazali",
-        email = "mahasiswa@lybraria.ac.id",
-        programStudi = "Teknologi Informasi",
-        noTelepon = "081234567890",
-        statusAkun = "AKTIF",
-        jumlahPeminjamanAktif = 1,
-        jumlahDendaBelumLunas = 1
-    ),
-    ItemAnggotaUi(
-        idAnggota = 3,
-        nim = "2300018152",
-        namaLengkap = "Nadia Kusuma",
-        email = "nadia.kusuma@lybraria.ac.id",
-        programStudi = "Sistem Informasi",
-        noTelepon = "081298765432",
-        statusAkun = "AKTIF",
-        jumlahPeminjamanAktif = 1,
-        jumlahDendaBelumLunas = 0
-    ),
-    ItemAnggotaUi(
-        idAnggota = 4,
-        nim = "2200018099",
-        namaLengkap = "Raka Saputra",
-        email = "raka.saputra@lybraria.ac.id",
-        programStudi = "Teknik Informatika",
-        noTelepon = "081355551234",
-        statusAkun = "NONAKTIF",
-        jumlahPeminjamanAktif = 0,
-        jumlahDendaBelumLunas = 0
-    )
-)
+import com.izaya.lybraria.modeldata.AnggotaCreateRequest
+import com.izaya.lybraria.modeldata.AnggotaUpdateRequest
+import com.izaya.lybraria.modeldata.DataAnggota
+import com.izaya.lybraria.uicontroller.viewmodel.AnggotaViewModel
+import com.izaya.lybraria.uicontroller.viewmodel.PenyediaViewModel
 
 @Composable
-fun HalamanAnggota() {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val snackbarHostState = remember { SnackbarHostState() }
+fun HalamanAnggota(
+    viewModel: AnggotaViewModel = viewModel(factory = PenyediaViewModel.Factory)
+) {
+    val membersState by viewModel.membersState.collectAsStateWithLifecycle()
+    val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
+    val statusFilter by viewModel.statusFilter.collectAsStateWithLifecycle()
+    val isSubmitting by viewModel.isSubmitting.collectAsStateWithLifecycle()
+    val feedback by viewModel.feedback.collectAsStateWithLifecycle()
+    val feedbackText = feedback?.asString()
     val dash = stringResource(R.string.dash)
 
-    val members = remember { mutableStateListOf<ItemAnggotaUi>().apply { addAll(sampleAnggotaUi()) } }
-    var searchQuery by remember { mutableStateOf("") }
-    var statusFilter by remember { mutableStateOf<String?>(null) }
+    val snackbarHostState = remember { SnackbarHostState() }
     var showCreateDialog by remember { mutableStateOf(false) }
-    var memberToEdit by remember { mutableStateOf<ItemAnggotaUi?>(null) }
-    var memberToDelete by remember { mutableStateOf<ItemAnggotaUi?>(null) }
+    var memberToEdit by remember { mutableStateOf<DataAnggota?>(null) }
+    var memberToDelete by remember { mutableStateOf<DataAnggota?>(null) }
 
-    val filteredMembers = remember(members.toList(), searchQuery, statusFilter) {
-        val q = searchQuery.trim()
-        members.filter { member ->
-            val matchStatus = statusFilter == null || member.statusAkun == statusFilter
-            val matchQuery = q.isEmpty() ||
-                (member.nim?.contains(q, ignoreCase = true) == true) ||
-                member.namaLengkap.contains(q, ignoreCase = true) ||
-                member.email.contains(q, ignoreCase = true) ||
-                (member.programStudi?.contains(q, ignoreCase = true) == true)
-            matchStatus && matchQuery
+    LaunchedEffect(Unit) {
+        viewModel.loadMembers()
+    }
+
+    LaunchedEffect(feedbackText) {
+        feedbackText?.let {
+            snackbarHostState.showSnackbar(it)
+            viewModel.clearFeedback()
         }
     }
 
@@ -147,7 +79,7 @@ fun HalamanAnggota() {
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
             SearchBarField(
                 value = searchQuery,
-                onValueChange = { searchQuery = it },
+                onValueChange = viewModel::onSearchChange,
                 placeholder = stringResource(R.string.search_members_placeholder)
             )
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
@@ -155,114 +87,103 @@ fun HalamanAnggota() {
                 item {
                     FilterChip(
                         selected = statusFilter == null,
-                        onClick = { statusFilter = null },
+                        onClick = { viewModel.onStatusFilterChange(null) },
                         label = { Text(stringResource(R.string.all)) }
                     )
                 }
                 item {
                     FilterChip(
                         selected = statusFilter == "AKTIF",
-                        onClick = { statusFilter = "AKTIF" },
+                        onClick = { viewModel.onStatusFilterChange("AKTIF") },
                         label = { Text(stringResource(R.string.status_aktif)) }
                     )
                 }
                 item {
                     FilterChip(
                         selected = statusFilter == "NONAKTIF",
-                        onClick = { statusFilter = "NONAKTIF" },
+                        onClick = { viewModel.onStatusFilterChange("NONAKTIF") },
                         label = { Text(stringResource(R.string.status_nonaktif)) }
                     )
                 }
             }
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
 
-            if (filteredMembers.isEmpty()) {
-                EmptyStateView(
-                    message = stringResource(R.string.empty_members),
-                    actionLabel = stringResource(R.string.clear),
-                    onAction = {
-                        searchQuery = ""
-                        statusFilter = null
-                    }
+            when (val state = membersState) {
+                is UiState.Loading -> LoadingStateView(stringResource(R.string.loading_members))
+                is UiState.Empty -> EmptyStateView(
+                    message = state.pesan.asString(),
+                    actionLabel = stringResource(R.string.refresh),
+                    onAction = viewModel::loadMembers
                 )
-            } else {
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                    contentPadding = PaddingValues(bottom = 84.dp)
-                ) {
-                    items(filteredMembers, key = { it.idAnggota }) { member ->
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(14.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-                        ) {
-                            Column(modifier = Modifier.padding(14.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
+                is UiState.Error -> ErrorStateView(state.pesan.asString(), viewModel::loadMembers)
+                is UiState.Content -> {
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        contentPadding = PaddingValues(bottom = 84.dp)
+                    ) {
+                        items(state.data, key = { it.idAnggota }) { member ->
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                            ) {
+                                Column(modifier = Modifier.padding(14.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.member_nim_line, member.nim ?: dash),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        StatusBadge(member.statusAkun)
+                                    }
+                                    Spacer(modifier = Modifier.height(4.dp))
                                     Text(
-                                        text = stringResource(R.string.member_nim_line, member.nim ?: dash),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        fontWeight = FontWeight.SemiBold
+                                        text = member.namaLengkap,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold
                                     )
-                                    StatusBadge(member.statusAkun)
-                                }
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = member.namaLengkap,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Text(
-                                    text = stringResource(
-                                        R.string.member_email_prodi_line,
-                                        member.email,
-                                        member.programStudi ?: dash
-                                    ),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Spacer(modifier = Modifier.height(6.dp))
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
                                     Text(
                                         text = stringResource(
-                                            R.string.member_obligation_line,
-                                            member.jumlahPeminjamanAktif,
-                                            member.jumlahDendaBelumLunas
+                                            R.string.member_email_prodi_line,
+                                            member.email,
+                                            member.programStudi ?: dash
                                         ),
-                                        style = MaterialTheme.typography.labelSmall,
+                                        style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
-                                    Row {
-                                        IconButton(
-                                            onClick = { memberToEdit = member },
-                                            modifier = Modifier.size(36.dp)
-                                        ) {
-                                            Icon(
-                                                Icons.Outlined.Edit,
-                                                contentDescription = stringResource(R.string.edit),
-                                                modifier = Modifier.size(20.dp)
-                                            )
-                                        }
-                                        if (member.statusAkun == "AKTIF") {
-                                            IconButton(
-                                                onClick = { memberToDelete = member },
-                                                modifier = Modifier.size(36.dp)
-                                            ) {
-                                                Icon(
-                                                    Icons.Outlined.Delete,
-                                                    contentDescription = stringResource(R.string.btn_deactivate),
-                                                    tint = MaterialTheme.colorScheme.error,
-                                                    modifier = Modifier.size(20.dp)
-                                                )
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = stringResource(
+                                                R.string.member_obligation_line,
+                                                member.jumlahPeminjamanAktif,
+                                                member.jumlahDendaBelumLunas
+                                            ),
+                                            style = MaterialTheme.typography.bodySmall
+                                        )
+                                        Row {
+                                            IconButton(onClick = { memberToEdit = member }, modifier = Modifier.size(36.dp)) {
+                                                Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.edit), modifier = Modifier.size(20.dp))
+                                            }
+                                            if (member.statusAkun == "AKTIF") {
+                                                IconButton(onClick = { memberToDelete = member }, modifier = Modifier.size(36.dp)) {
+                                                    Icon(
+                                                        Icons.Outlined.Delete,
+                                                        contentDescription = stringResource(R.string.btn_deactivate),
+                                                        tint = MaterialTheme.colorScheme.error,
+                                                        modifier = Modifier.size(20.dp)
+                                                    )
+                                                }
                                             }
                                         }
                                     }
@@ -277,36 +198,18 @@ fun HalamanAnggota() {
 
     if (showCreateDialog) {
         DialogTambahAnggota(
+            isSubmitting = isSubmitting,
             onDismiss = { showCreateDialog = false },
-            onSubmit = { created ->
-                val nextId = (members.maxOfOrNull { it.idAnggota } ?: 0) + 1
-                members.add(0, created.copy(idAnggota = nextId))
-                showCreateDialog = false
-                scope.launch {
-                    snackbarHostState.showSnackbar(
-                        context.getString(R.string.msg_member_created, created.namaLengkap)
-                    )
-                }
-            }
+            onSubmit = { req -> viewModel.createMember(req) { showCreateDialog = false } }
         )
     }
 
     memberToEdit?.let { member ->
         DialogEditAnggota(
             member = member,
+            isSubmitting = isSubmitting,
             onDismiss = { memberToEdit = null },
-            onSubmit = { updated ->
-                val idx = members.indexOfFirst { it.idAnggota == member.idAnggota }
-                if (idx >= 0) {
-                    members[idx] = updated
-                }
-                memberToEdit = null
-                scope.launch {
-                    snackbarHostState.showSnackbar(
-                        context.getString(R.string.msg_member_updated, updated.namaLengkap)
-                    )
-                }
-            }
+            onSubmit = { req -> viewModel.updateMember(member.idAnggota, req) { memberToEdit = null } }
         )
     }
 
@@ -317,14 +220,8 @@ fun HalamanAnggota() {
             confirmText = stringResource(R.string.btn_deactivate),
             isDestructive = true,
             onConfirm = {
-                val idx = members.indexOfFirst { it.idAnggota == member.idAnggota }
-                if (idx >= 0) {
-                    members[idx] = member.copy(statusAkun = "NONAKTIF")
-                }
+                viewModel.deleteMember(member.idAnggota)
                 memberToDelete = null
-                scope.launch {
-                    snackbarHostState.showSnackbar(context.getString(R.string.msg_member_deleted))
-                }
             },
             onDismiss = { memberToDelete = null }
         )
@@ -333,13 +230,15 @@ fun HalamanAnggota() {
 
 @Composable
 private fun DialogTambahAnggota(
+    isSubmitting: Boolean,
     onDismiss: () -> Unit,
-    onSubmit: (ItemAnggotaUi) -> Unit
+    onSubmit: (AnggotaCreateRequest) -> Unit
 ) {
     var nim by remember { mutableStateOf("") }
     var nama by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var passwordVisible by remember { mutableStateOf(false) }
     var prodi by remember { mutableStateOf("") }
     var telepon by remember { mutableStateOf("") }
     var errorRes by remember { mutableStateOf<Int?>(null) }
@@ -352,12 +251,61 @@ private fun DialogTambahAnggota(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
             ) {
-                OutlinedTextField(value = nim, onValueChange = { nim = it; errorRes = null }, label = { Text(stringResource(R.string.label_nim)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = nama, onValueChange = { nama = it; errorRes = null }, label = { Text(stringResource(R.string.label_full_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = email, onValueChange = { email = it; errorRes = null }, label = { Text(stringResource(R.string.label_email)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = password, onValueChange = { password = it; errorRes = null }, label = { Text(stringResource(R.string.label_initial_password)) }, visualTransformation = PasswordVisualTransformation(), singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = prodi, onValueChange = { prodi = it }, label = { Text(stringResource(R.string.label_study_program)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = telepon, onValueChange = { telepon = it }, label = { Text(stringResource(R.string.label_phone)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(
+                    value = nim,
+                    onValueChange = { nim = InputFilter.digitsOnly(it, 20); errorRes = null },
+                    label = { Text(stringResource(R.string.label_nim)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = nama,
+                    onValueChange = { nama = InputFilter.lettersAndSpacesOnly(it, 150); errorRes = null },
+                    label = { Text(stringResource(R.string.label_full_name)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = email,
+                    onValueChange = { email = InputFilter.noWhitespace(it, 150); errorRes = null },
+                    label = { Text(stringResource(R.string.label_email)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = password,
+                    onValueChange = { password = InputFilter.singleLineText(it, 72); errorRes = null },
+                    label = { Text(stringResource(R.string.label_initial_password)) },
+                    trailingIcon = {
+                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                            Icon(
+                                imageVector = if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                contentDescription = stringResource(if (passwordVisible) R.string.hide_password else R.string.show_password)
+                            )
+                        }
+                    },
+                    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = prodi,
+                    onValueChange = { prodi = InputFilter.lettersAndSpacesOnly(it, 100); errorRes = null },
+                    label = { Text(stringResource(R.string.label_study_program)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = telepon,
+                    onValueChange = { telepon = InputFilter.digitsOnly(it, 15); errorRes = null },
+                    label = { Text(stringResource(R.string.label_phone)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
                 errorRes?.let { resId ->
                     Text(stringResource(resId), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 }
@@ -365,26 +313,35 @@ private fun DialogTambahAnggota(
         },
         confirmButton = {
             Button(
+                enabled = !isSubmitting,
                 onClick = {
+                    val cleanNama = InputFilter.normalizeSpaces(nama)
+                    val cleanEmail = email.trim()
+                    val cleanProdi = InputFilter.normalizeSpaces(prodi).ifEmpty { null }
+                    val cleanTelp = telepon.trim().ifEmpty { null }
                     when {
-                        nim.isBlank() || nama.isBlank() || email.isBlank() || password.isBlank() ->
+                        nim.isBlank() || cleanNama.isEmpty() || cleanEmail.isEmpty() || password.isBlank() ->
                             errorRes = R.string.err_member_required
+                        nim.length < 5 -> errorRes = R.string.err_nim_digits_only
+                        !InputFilter.isPureLettersAndSpaces(cleanNama) -> errorRes = R.string.err_name_letters_only
+                        !InputFilter.isValidEmail(cleanEmail) -> errorRes = R.string.err_email_invalid
                         password.length < 6 -> errorRes = R.string.err_password_min
+                        password.length > 72 -> errorRes = R.string.err_password_max
+                        cleanTelp != null && cleanTelp.length !in 8..15 -> errorRes = R.string.err_phone_invalid
                         else -> onSubmit(
-                            ItemAnggotaUi(
-                                idAnggota = 0,
+                            AnggotaCreateRequest(
                                 nim = nim.trim(),
-                                namaLengkap = nama.trim(),
-                                email = email.trim(),
-                                programStudi = prodi.trim().ifEmpty { null },
-                                noTelepon = telepon.trim().ifEmpty { null },
-                                statusAkun = "AKTIF"
+                                namaLengkap = cleanNama,
+                                email = cleanEmail,
+                                password = password,
+                                programStudi = cleanProdi,
+                                noTelepon = cleanTelp
                             )
                         )
                     }
                 }
             ) {
-                Text(stringResource(R.string.btn_register_member))
+                Text(stringResource(if (isSubmitting) R.string.saving else R.string.btn_register_member))
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
@@ -393,9 +350,10 @@ private fun DialogTambahAnggota(
 
 @Composable
 private fun DialogEditAnggota(
-    member: ItemAnggotaUi,
+    member: DataAnggota,
+    isSubmitting: Boolean,
     onDismiss: () -> Unit,
-    onSubmit: (ItemAnggotaUi) -> Unit
+    onSubmit: (AnggotaUpdateRequest) -> Unit
 ) {
     var nim by remember { mutableStateOf(member.nim ?: "") }
     var nama by remember { mutableStateOf(member.namaLengkap) }
@@ -403,6 +361,7 @@ private fun DialogEditAnggota(
     var prodi by remember { mutableStateOf(member.programStudi ?: "") }
     var telepon by remember { mutableStateOf(member.noTelepon ?: "") }
     var newPassword by remember { mutableStateOf("") }
+    var newPasswordVisible by remember { mutableStateOf(false) }
     var statusAkun by remember { mutableStateOf(member.statusAkun) }
     var errorRes by remember { mutableStateOf<Int?>(null) }
 
@@ -414,12 +373,61 @@ private fun DialogEditAnggota(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
             ) {
-                OutlinedTextField(value = nim, onValueChange = { nim = it; errorRes = null }, label = { Text(stringResource(R.string.label_nim)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = nama, onValueChange = { nama = it; errorRes = null }, label = { Text(stringResource(R.string.label_full_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = email, onValueChange = { email = it; errorRes = null }, label = { Text(stringResource(R.string.label_email)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = prodi, onValueChange = { prodi = it }, label = { Text(stringResource(R.string.label_study_program)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = telepon, onValueChange = { telepon = it }, label = { Text(stringResource(R.string.label_phone)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = newPassword, onValueChange = { newPassword = it; errorRes = null }, label = { Text(stringResource(R.string.label_reset_password)) }, visualTransformation = PasswordVisualTransformation(), singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(
+                    value = nim,
+                    onValueChange = { nim = InputFilter.digitsOnly(it, 20); errorRes = null },
+                    label = { Text(stringResource(R.string.label_nim)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = nama,
+                    onValueChange = { nama = InputFilter.lettersAndSpacesOnly(it, 150); errorRes = null },
+                    label = { Text(stringResource(R.string.label_full_name)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = email,
+                    onValueChange = { email = InputFilter.noWhitespace(it, 150); errorRes = null },
+                    label = { Text(stringResource(R.string.label_email)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = prodi,
+                    onValueChange = { prodi = InputFilter.lettersAndSpacesOnly(it, 100); errorRes = null },
+                    label = { Text(stringResource(R.string.label_study_program)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = telepon,
+                    onValueChange = { telepon = InputFilter.digitsOnly(it, 15); errorRes = null },
+                    label = { Text(stringResource(R.string.label_phone)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = newPassword,
+                    onValueChange = { newPassword = InputFilter.singleLineText(it, 72); errorRes = null },
+                    label = { Text(stringResource(R.string.label_reset_password)) },
+                    trailingIcon = {
+                        IconButton(onClick = { newPasswordVisible = !newPasswordVisible }) {
+                            Icon(
+                                imageVector = if (newPasswordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                contentDescription = stringResource(if (newPasswordVisible) R.string.hide_password else R.string.show_password)
+                            )
+                        }
+                    },
+                    visualTransformation = if (newPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
 
                 Row(horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))) {
                     FilterChip(
@@ -440,26 +448,36 @@ private fun DialogEditAnggota(
         },
         confirmButton = {
             Button(
+                enabled = !isSubmitting,
                 onClick = {
+                    val cleanNama = InputFilter.normalizeSpaces(nama)
+                    val cleanEmail = email.trim()
+                    val cleanProdi = InputFilter.normalizeSpaces(prodi).ifEmpty { null }
+                    val cleanTelp = telepon.trim().ifEmpty { null }
                     when {
-                        nim.isBlank() || nama.isBlank() || email.isBlank() ->
+                        nim.isBlank() || cleanNama.isEmpty() || cleanEmail.isEmpty() ->
                             errorRes = R.string.err_member_edit_required
-                        newPassword.isNotEmpty() && newPassword.length < 6 ->
-                            errorRes = R.string.err_password_min
+                        nim.length < 5 -> errorRes = R.string.err_nim_digits_only
+                        !InputFilter.isPureLettersAndSpaces(cleanNama) -> errorRes = R.string.err_name_letters_only
+                        !InputFilter.isValidEmail(cleanEmail) -> errorRes = R.string.err_email_invalid
+                        newPassword.isNotEmpty() && newPassword.length < 6 -> errorRes = R.string.err_password_min
+                        newPassword.length > 72 -> errorRes = R.string.err_password_max
+                        cleanTelp != null && cleanTelp.length !in 8..15 -> errorRes = R.string.err_phone_invalid
                         else -> onSubmit(
-                            member.copy(
+                            AnggotaUpdateRequest(
                                 nim = nim.trim(),
-                                namaLengkap = nama.trim(),
-                                email = email.trim(),
-                                programStudi = prodi.trim().ifEmpty { null },
-                                noTelepon = telepon.trim().ifEmpty { null },
+                                namaLengkap = cleanNama,
+                                email = cleanEmail,
+                                password = newPassword.ifEmpty { null },
+                                programStudi = cleanProdi,
+                                noTelepon = cleanTelp,
                                 statusAkun = statusAkun
                             )
                         )
                     }
                 }
             ) {
-                Text(stringResource(R.string.save))
+                Text(stringResource(if (isSubmitting) R.string.saving else R.string.save))
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
