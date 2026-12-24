@@ -27,7 +27,7 @@ Project ini dikembangkan menggunakan **Kotlin, Jetpack Compose, REST API, dan Po
 | Backend | REST API |
 | Database | PostgreSQL |
 | Autentikasi | JWT & Refresh Token |
-| Status | Dalam Pengembangan |
+| Status | Integrasi Selesai — Tahap Uji & Koreksi |
 
 ## 3. Identitas Mahasiswa
 
@@ -219,5 +219,31 @@ Pengembangan pada minggu ini melengkapi seluruh sisa antarmuka pengguna dan form
 - **Aktivasi Tab Anggota & Navigasi Preview 2 Peran** (`25a5b2b`): Penambahan tab `Anggota` pada `HalamanMasterAdmin.kt` serta perluasan `NavHost` dan `NavigationBar` di `MainActivity.kt` untuk navigasi 5 menu **Admin** (`Dasbor`, `Kelola`, `Sirkulasi`, `Denda`, `Arsip`) dan 5 menu **Anggota** (`Katalog`, `Pinjam`, `Denda`, `Arsip`, `Profil`).
 
 **Hasil:** Seluruh layar antarmuka Lybraria untuk peran Admin dan Anggota telah selesai dirancang, lolos kompilasi (`:app:assembleDebug`), dan dapat diuji alurnya secara interaktif sebelum penerapan arsitektur MVVM pada Minggu 6.
+
+**Status: Completed**
+
+### 📅 Minggu 6 (18–24 Desember 2026)
+
+**Fokus: Penyelesaian Arsitektur MVVM, Local File Storage, Integrasi Penuh REST API, dan Penguatan Validasi Input**
+
+Pengembangan pada minggu ini menyelesaikan integrasi utuh aplikasi mobile Lybraria pada repository **[0148_Lybraria](https://github.com/iizaghz/0148_Lybraria)** dengan backend **[0148_API_Lybraria](https://github.com/iizaghz/0148_API_Lybraria)** beserta penyempurnaan kontrol input di seluruh formulir.
+
+- **Konfigurasi Dependensi REST API & String Validasi** (`3bf34e6`): Penambahan Retrofit, OkHttp, `kotlinx-serialization-json`, `DEFAULT_BASE_URL`, serta string fallback error jaringan/HTTP dan pesan validasi formulir di `strings.xml`.
+
+- **Penyimpanan Lokal Terenkripsi & Arsip Luring** (`7b48716`): Implementasi `SessionManager.kt` (Android Keystore AES-256-GCM untuk JWT & Base URL) serta `LocalArchiveManager.kt` untuk simpan/baca/hapus berkas arsip `.txt`/`.json` pada penyimpanan internal perangkat (tanpa Room Database).
+
+- **Model DTO & Layanan REST API** (`8a8d982`): Implementasi DTO `@Serializable` beserta wrapper `UiText` pada `DataLybraria.kt` dan seluruh endpoint REST API pada `ServiceApiLybraria.kt`.
+
+- **Repository, DI Container & Auto Refresh Token** (`c4bbf67`): Implementasi `RepositoryLybraria.kt`, `ContainerApp.kt` (OkHttp `DynamicBaseUrlInterceptor`, `AuthHeaderInterceptor`, dan `TokenRefreshAuthenticator`), `AplikasiLybraria.kt`, serta pembaruan `AndroidManifest.xml`.
+
+- **Utilitas Validasi Input & Kontrol Picker Material 3** (`274f094`): Penambahan `UiState`, objek `InputFilter` (pembatasan karakter sesuai tipe kolom), komponen `LybrariaDatePickerField` (`DatePickerDialog` Material 3), `QuantityStepperField`, dan formatter arsip di `KomponenUmum.kt`.
+
+- **Implementasi Seluruh ViewModel & Factory** (`b2cfbf3`, `8f351ed`): Implementasi `LoginViewModel`, `DashboardViewModel`, `BukuViewModel`, `KategoriViewModel`, `AnggotaViewModel`, `PeminjamanViewModel`, `DendaViewModel` (termasuk daftar transaksi peminjaman yang memenuhi syarat denda korektif), `ArsipViewModel`, dan `PenyediaViewModel`.
+
+- **Integrasi Penuh Seluruh Layar & Validasi Ketat** (`148d782`, `24c0e00`, `74df72b`): Menghubungkan seluruh layar ke ViewModel dan REST API nyata dengan pembatasan input di setiap form (huruf-spasi untuk Nama & Prodi, angka untuk NIM/Telepon/Tahun/Stok/Denda, validasi format email & Base URL, `QuantityStepperField` untuk jumlah pinjam, `DatePickerDialog` untuk tanggal pinjam/jatuh tempo/kembali/bayar tunai, serta dropdown transaksi untuk denda korektif).
+
+- **Navigasi Role-Based Penuh** (`c9d74ce`): Implementasi `PetaNavigasi.kt` (`LybrariaApp`, `HostNavigasiAdmin`, `HostNavigasiAnggota`) dan entry point bersih pada `MainActivity.kt`.
+
+**Hasil:** Aplikasi Android Lybraria telah utuh terintegrasi end-to-end dengan backend REST API PostgreSQL, lolos kompilasi (`:app:assembleDebug` tanpa error), dan siap memasuki minggu evaluasi, pengujian langsung, serta koreksi akhir sebelum pengumpulan.
 
 **Status: Completed**
