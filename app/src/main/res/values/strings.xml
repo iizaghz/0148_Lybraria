@@ -19,6 +19,7 @@
     <string name="clear">Bersihkan</string>
     <string name="confirm">Ya, Lanjutkan</string>
     <string name="all">Semua</string>
+    <string name="filter_with_count">%1$s (%2$d)</string>
     <string name="dash">-</string>
     <string name="logout">Keluar</string>
     <string name="logout_full">Keluar (Logout)</string>
@@ -49,7 +50,7 @@
     <string name="title_login">Masuk ke Akun</string>
     <string name="login_subtitle">Gunakan email Admin atau NIM mahasiswa terdaftar.</string>
     <string name="label_identifier">Email atau NIM</string>
-    <string name="placeholder_identifier">contoh: 2300018148 atau admin@lybraria.ac.id</string>
+    <string name="placeholder_identifier">contoh: 20240140148 atau admin@lybraria.ac.id</string>
     <string name="label_password">Kata Sandi</string>
     <string name="show_password">Tampilkan kata sandi</string>
     <string name="hide_password">Sembunyikan kata sandi</string>
@@ -132,6 +133,7 @@
     <string name="err_category_required">Kategori wajib dipilih</string>
     <string name="err_year_invalid">Tahun terbit harus 4 digit</string>
     <string name="err_stock_invalid">Stok total harus >= 0</string>
+    <string name="err_stock_below_borrowed">Stok total tidak boleh kurang dari buku yang sedang dipinjam (%1$d)</string>
     <string name="err_qty_min">Jumlah minimal 1 eksemplar</string>
     <string name="err_qty_exceeds_stock">Jumlah melebihi stok tersedia (%1$d)</string>
 
@@ -164,15 +166,21 @@
     <string name="member_nim_line">NIM: %1$s</string>
     <string name="member_email_prodi_line">%1$s • %2$s</string>
     <string name="member_obligation_line">Pinjam aktif: %1$d  |  Denda belum lunas: %2$d</string>
-    <string name="label_nim">NIM*</string>
+    <string name="label_nim">NIM* (11 digit)</string>
+    <string name="nim_counter">%1$d/11</string>
     <string name="label_full_name">Nama Lengkap*</string>
     <string name="label_email">Email*</string>
     <string name="label_initial_password">Kata Sandi Awal* (min 6)</string>
     <string name="label_reset_password">Reset Kata Sandi (opsional)</string>
-    <string name="label_study_program">Program Studi</string>
+    <string name="label_faculty">Fakultas*</string>
+    <string name="label_study_program">Program Studi*</string>
+    <string name="placeholder_choose_faculty">Pilih Fakultas</string>
+    <string name="placeholder_choose_prodi">Pilih Program Studi</string>
+    <string name="placeholder_choose_faculty_first">Pilih Fakultas terlebih dahulu</string>
     <string name="label_phone">Nomor Telepon</string>
     <string name="profile_nim">NIM</string>
     <string name="profile_email">Email</string>
+    <string name="profile_faculty">Fakultas</string>
     <string name="profile_prodi">Program Studi</string>
     <string name="profile_phone">Nomor Telepon</string>
     <string name="profile_active_loans">Peminjaman Aktif</string>
@@ -184,8 +192,9 @@
     <string name="msg_member_created">Anggota \"%1$s\" berhasil didaftarkan</string>
     <string name="msg_member_updated">Data anggota \"%1$s\" berhasil diperbarui</string>
     <string name="msg_member_deleted">Akun anggota berhasil dinonaktifkan</string>
-    <string name="err_member_required">NIM, nama, email, dan kata sandi wajib diisi</string>
-    <string name="err_member_edit_required">NIM, nama, dan email wajib diisi</string>
+    <string name="err_member_required">NIM, nama, email, kata sandi, fakultas, dan program studi wajib diisi</string>
+    <string name="err_member_edit_required">NIM, nama, email, dan program studi wajib diisi</string>
+    <string name="err_faculty_prodi_required">Fakultas dan Program Studi wajib dipilih</string>
     <string name="err_password_min">Kata sandi minimal 6 karakter</string>
 
     <!-- Peminjaman & Pengembalian -->
@@ -339,10 +348,21 @@
     <string name="err_url_invalid">Base URL harus diawali http:// atau https:// tanpa spasi</string>
     <string name="err_email_invalid">Format email tidak valid</string>
     <string name="err_phone_invalid">Nomor telepon harus 8–15 digit angka</string>
-    <string name="err_nim_digits_only">NIM harus berupa angka (minimal 5 digit)</string>
+    <string name="err_nim_digits_only">NIM harus terdiri dari tepat 11 digit angka</string>
     <string name="err_name_letters_only">Nama hanya boleh berisi huruf dan spasi</string>
     <string name="err_year_range">Tahun terbit harus antara %1$d dan %2$d</string>
     <string name="err_due_before_loan">Tanggal jatuh tempo tidak boleh sebelum tanggal pinjam</string>
+    <string name="err_loan_date_past">Tanggal tidak boleh mundur dari tanggal hari ini</string>
     <string name="err_choose_loan">Pilih transaksi peminjaman terlebih dahulu</string>
     <string name="err_fine_total_max">Total denda melebihi batas maksimal sistem</string>
+    <string name="dialog_pick_member">Pilih Anggota Aktif</string>
+    <string name="dialog_pick_book">Pilih Buku Tersedia</string>
+    <string name="search_pick_member_placeholder">Cari nama, NIM, email, atau prodi…</string>
+    <string name="search_pick_book_placeholder">Cari judul, kode buku, penulis, atau ISBN…</string>
+    <string name="empty_search_picker">Data tidak ditemukan.</string>
+    <string name="member_picker_subtitle">NIM: %1$s • %2$s</string>
+    <string name="book_picker_subtitle">%1$s • %2$s • Stok: %3$d</string>
+    <string name="dialog_pick_loan">Pilih Transaksi Peminjaman</string>
+    <string name="search_pick_loan_placeholder">Cari kode pinjam, judul buku, atau anggota…</string>
+    <string name="loan_picker_subtitle">%1$s • %2$s</string>
 </resources>

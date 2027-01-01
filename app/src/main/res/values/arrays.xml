@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="daftar_fakultas">
+        <item>Fakultas Studi Islam dan Peradaban</item>
+        <item>Fakultas Ekonomi dan Bisnis (FEB)</item>
+        <item>Fakultas Ilmu Sosial dan Ilmu Politik (FISIPOL)</item>
+        <item>Fakultas Hukum (FH)</item>
+        <item>Fakultas Kedokteran dan Ilmu Kesehatan (FKIK)</item>
+        <item>Fakultas Kedokteran Gigi (FKG)</item>
+        <item>Fakultas Pertanian (FP)</item>
+        <item>Fakultas Teknik (FT)</item>
+        <item>Fakultas Pendidikan dan Humaniora</item>
+        <item>Program Vokasi (D4)</item>
+    </string-array>
+
+    <string-array name="prodi_fsip">
+        <item>Komunikasi dan Penyiaran Islam</item>
+        <item>Pendidikan Agama Islam</item>
+        <item>Ekonomi Syariah</item>
+    </string-array>
+
+    <string-array name="prodi_feb">
+        <item>Akuntansi</item>
+        <item>Ekonomi</item>
+        <item>Manajemen</item>
+        <item>Bisnis Digital</item>
+    </string-array>
+
+    <string-array name="prodi_fisipol">
+        <item>Hubungan Internasional</item>
+        <item>Ilmu Pemerintahan</item>
+        <item>Ilmu Komunikasi</item>
+        <item>Kriminologi</item>
+    </string-array>
+
+    <string-array name="prodi_fh">
+        <item>Hukum</item>
+    </string-array>
+
+    <string-array name="prodi_fkik">
+        <item>Kedokteran</item>
+        <item>Keperawatan</item>
+        <item>Farmasi</item>
+    </string-array>
+
+    <string-array name="prodi_fkg">
+        <item>Kedokteran Gigi</item>
+    </string-array>
+
+    <string-array name="prodi_fp">
+        <item>Agribisnis</item>
+        <item>Agroteknologi</item>
+    </string-array>
+
+    <string-array name="prodi_ft">
+        <item>Teknik Sipil</item>
+        <item>Teknik Elektro</item>
+        <item>Teknik Mesin</item>
+        <item>Teknologi Informasi</item>
+    </string-array>
+
+    <string-array name="prodi_fph">
+        <item>Pendidikan Bahasa Inggris</item>
+        <item>Pendidikan Bahasa Arab</item>
+        <item>Pendidikan Bahasa Jepang</item>
+    </string-array>
+
+    <string-array name="prodi_vokasi">
+        <item>Akuntansi Lembaga Keuangan Syariah</item>
+        <item>Teknologi Rekayasa Otomotif</item>
+    </string-array>
+</resources>

@@ -130,15 +130,20 @@ class SessionManager(context: Context, private val json: Json) {
             val combined = ByteArray(iv.size + encrypted.size)
             System.arraycopy(iv, 0, combined, 0, iv.size)
             System.arraycopy(encrypted, 0, combined, iv.size, encrypted.size)
-            Base64.encodeToString(combined, Base64.NO_WRAP)
+            PREFIX_ENC + Base64.encodeToString(combined, Base64.NO_WRAP)
         } catch (_: Exception) {
-            Base64.encodeToString(plainText.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
+            PREFIX_B64 + Base64.encodeToString(plainText.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
         }
     }
 
     private fun decrypt(encoded: String): String? {
         return try {
-            val combined = Base64.decode(encoded, Base64.NO_WRAP)
+            if (encoded.startsWith(PREFIX_B64)) {
+                val raw = Base64.decode(encoded.removePrefix(PREFIX_B64), Base64.NO_WRAP)
+                return String(raw, Charsets.UTF_8)
+            }
+            val payload = encoded.removePrefix(PREFIX_ENC)
+            val combined = Base64.decode(payload, Base64.NO_WRAP)
             if (combined.size <= GCM_IV_LENGTH) return null
             val iv = combined.copyOfRange(0, GCM_IV_LENGTH)
             val cipherBytes = combined.copyOfRange(GCM_IV_LENGTH, combined.size)
@@ -158,6 +163,8 @@ class SessionManager(context: Context, private val json: Json) {
         private const val TRANSFORMATION = "AES/GCM/NoPadding"
         private const val GCM_IV_LENGTH = 12
         private const val GCM_TAG_LENGTH = 128
+        private const val PREFIX_ENC = "enc:"
+        private const val PREFIX_B64 = "b64:"
 
         private const val KEY_ACCESS_TOKEN = "enc_access_token"
         private const val KEY_REFRESH_TOKEN = "enc_refresh_token"
