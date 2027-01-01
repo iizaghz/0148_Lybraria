@@ -14,11 +14,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.izaya.lybraria.R
@@ -38,6 +41,8 @@ fun HalamanPeminjaman(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val statusFilter by viewModel.statusFilter.collectAsStateWithLifecycle()
+    val totalCount by viewModel.totalCount.collectAsStateWithLifecycle()
+    val statusCounts by viewModel.statusCounts.collectAsStateWithLifecycle()
     val activeMembers by viewModel.activeMembers.collectAsStateWithLifecycle()
     val availableBooks by viewModel.availableBooks.collectAsStateWithLifecycle()
     val isSubmitting by viewModel.isSubmitting.collectAsStateWithLifecycle()
@@ -63,6 +68,10 @@ fun HalamanPeminjaman(
         "DIBATALKAN" to R.string.status_dibatalkan
     )
 
+    LaunchedEffect(Unit) {
+        viewModel.loadLoans()
+    }
+
     LaunchedEffect(feedbackText) {
         feedbackText?.let {
             snackbarHostState.showSnackbar(it)
@@ -71,6 +80,7 @@ fun HalamanPeminjaman(
     }
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             LybrariaTopAppBar(
                 title = stringResource(if (isAdmin) R.string.title_loans_admin else R.string.title_loans_member),
@@ -95,9 +105,6 @@ fun HalamanPeminjaman(
                                 }
                             )
                         }
-                    }
-                    IconButton(onClick = viewModel::loadLoans) {
-                        Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.refresh))
                     }
                 }
             )
@@ -131,40 +138,54 @@ fun HalamanPeminjaman(
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))) {
                 items(statusOptions) { (statusKey, labelRes) ->
+                    val count = if (statusKey == null) totalCount else (statusCounts[statusKey] ?: 0)
                     FilterChip(
                         selected = statusFilter == statusKey,
                         onClick = { viewModel.onStatusFilterChange(statusKey) },
-                        label = { Text(stringResource(labelRes)) }
+                        label = {
+                            Text(
+                                stringResource(
+                                    R.string.filter_with_count,
+                                    stringResource(labelRes),
+                                    count
+                                )
+                            )
+                        }
                     )
                 }
             }
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
 
-            when (val state = uiState) {
-                is UiState.Loading -> LoadingStateView(stringResource(R.string.loading_loans))
-                is UiState.Empty -> EmptyStateView(
-                    message = state.pesan.asString(),
-                    actionLabel = stringResource(R.string.refresh),
-                    onAction = viewModel::loadLoans
-                )
-                is UiState.Error -> ErrorStateView(state.pesan.asString(), viewModel::loadLoans)
-                is UiState.Content -> {
-                    LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                        contentPadding = PaddingValues(bottom = 88.dp)
-                    ) {
-                        items(state.data, key = { it.idPeminjaman }) { loan ->
-                            KartuPeminjaman(
-                                loan = loan,
-                                isAdmin = isAdmin,
-                                isSubmitting = isSubmitting,
-                                onApprove = { loanToApprove = loan },
-                                onReject = { loanToReject = loan },
-                                onCancel = { loanToCancel = loan },
-                                onReturn = { loanToReturn = loan },
-                                onDelete = { loanToDelete = loan },
-                                onSaveReceipt = { viewModel.saveLoanReceipt(loan, "txt") }
-                            )
+            LybrariaPullToRefreshBox(
+                isLoading = uiState is UiState.Loading,
+                onRefresh = viewModel::loadLoans,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+            ) {
+                when (val state = uiState) {
+                    is UiState.Loading -> LoadingStateView(stringResource(R.string.loading_loans))
+                    is UiState.Empty -> EmptyStateView(message = state.pesan.asString())
+                    is UiState.Error -> ErrorStateView(state.pesan.asString(), viewModel::loadLoans)
+                    is UiState.Content -> {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                            contentPadding = PaddingValues(bottom = 88.dp)
+                        ) {
+                            items(state.data, key = { it.idPeminjaman }) { loan ->
+                                KartuPeminjaman(
+                                    loan = loan,
+                                    isAdmin = isAdmin,
+                                    isSubmitting = isSubmitting,
+                                    onApprove = { loanToApprove = loan },
+                                    onReject = { loanToReject = loan },
+                                    onCancel = { loanToCancel = loan },
+                                    onReturn = { loanToReturn = loan },
+                                    onDelete = { loanToDelete = loan },
+                                    onSaveReceipt = { viewModel.saveLoanReceipt(loan, "txt") }
+                                )
+                            }
                         }
                     }
                 }
@@ -201,20 +222,9 @@ fun HalamanPeminjaman(
 
     loanToReject?.let { loan ->
         var alasan by remember { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { loanToReject = null },
-            title = { Text(stringResource(R.string.reject_loan_title), fontWeight = FontWeight.Bold) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))) {
-                    Text(stringResource(R.string.reject_loan_msg, loan.kodePeminjaman, loan.bukuJudul))
-                    OutlinedTextField(
-                        value = alasan,
-                        onValueChange = { alasan = InputFilter.multiLineText(it, 250) },
-                        label = { Text(stringResource(R.string.label_reject_reason)) },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            },
+        LybrariaFormDialog(
+            title = stringResource(R.string.reject_loan_title),
+            onDismiss = { loanToReject = null },
             confirmButton = {
                 Button(
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
@@ -225,7 +235,15 @@ fun HalamanPeminjaman(
                 ) { Text(stringResource(R.string.btn_reject)) }
             },
             dismissButton = { TextButton(onClick = { loanToReject = null }) { Text(stringResource(R.string.cancel)) } }
-        )
+        ) {
+            Text(stringResource(R.string.reject_loan_msg, loan.kodePeminjaman, loan.bukuJudul))
+            LybrariaNoteTextField(
+                value = alasan,
+                onValueChange = { alasan = it },
+                label = stringResource(R.string.label_reject_reason),
+                maxLength = 250
+            )
+        }
     }
 
     loanToCancel?.let { loan ->
@@ -245,46 +263,62 @@ fun HalamanPeminjaman(
 
     loanToReturn?.let { loan ->
         val dash = stringResource(R.string.dash)
-        var tglKembali by remember(loan.idPeminjaman) { mutableStateOf(InputFilter.todayIsoDate()) }
+        val todayIso = remember { InputFilter.todayIsoDate() }
+        var tglKembali by remember(loan.idPeminjaman) { mutableStateOf(todayIso) }
         var catatan by remember(loan.idPeminjaman) { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { loanToReturn = null },
-            title = { Text(stringResource(R.string.return_loan_title), fontWeight = FontWeight.Bold) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))) {
-                    Text(stringResource(R.string.return_loan_header, loan.kodePeminjaman, loan.bukuJudul), fontWeight = FontWeight.SemiBold)
-                    Text(
-                        stringResource(R.string.return_loan_dates, loan.tanggalPinjam ?: dash, loan.tanggalJatuhTempo ?: dash),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    LybrariaDatePickerField(
-                        label = stringResource(R.string.label_return_date),
-                        selectedIsoDate = tglKembali,
-                        onDateSelected = { tglKembali = it },
-                        enabled = !isSubmitting
-                    )
-                    OutlinedTextField(
-                        value = catatan,
-                        onValueChange = { catatan = InputFilter.multiLineText(it, 250) },
-                        label = { Text(stringResource(R.string.label_return_note)) },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            },
+        var returnErrorRes by remember(loan.idPeminjaman) { mutableStateOf<Int?>(null) }
+        LybrariaFormDialog(
+            title = stringResource(R.string.return_loan_title),
+            onDismiss = { loanToReturn = null },
             confirmButton = {
                 Button(
                     enabled = !isSubmitting,
                     onClick = {
-                        viewModel.returnLoan(
-                            loan.idPeminjaman,
-                            tglKembali.trim().ifEmpty { null },
-                            catatan.trim().ifEmpty { null }
-                        ) { loanToReturn = null }
+                        val today = LocalDate.now()
+                        val selectedDate = runCatching { LocalDate.parse(tglKembali) }.getOrNull()
+                        if (selectedDate != null && selectedDate.isBefore(today)) {
+                            returnErrorRes = R.string.err_loan_date_past
+                        } else {
+                            viewModel.returnLoan(
+                                loan.idPeminjaman,
+                                tglKembali.trim().ifEmpty { null },
+                                catatan.trim().ifEmpty { null }
+                            ) { loanToReturn = null }
+                        }
                     }
                 ) { Text(stringResource(if (isSubmitting) R.string.processing else R.string.btn_confirm_return)) }
             },
             dismissButton = { TextButton(onClick = { loanToReturn = null }) { Text(stringResource(R.string.cancel)) } }
-        )
+        ) {
+            Text(stringResource(R.string.return_loan_header, loan.kodePeminjaman, loan.bukuJudul), fontWeight = FontWeight.SemiBold)
+            Text(
+                stringResource(R.string.return_loan_dates, loan.tanggalPinjam ?: dash, loan.tanggalJatuhTempo ?: dash),
+                style = MaterialTheme.typography.bodySmall
+            )
+            LybrariaDatePickerField(
+                label = stringResource(R.string.label_return_date),
+                selectedIsoDate = tglKembali,
+                onDateSelected = {
+                    tglKembali = it
+                    returnErrorRes = null
+                },
+                minIsoDate = todayIso,
+                enabled = !isSubmitting
+            )
+            LybrariaNoteTextField(
+                value = catatan,
+                onValueChange = { catatan = it },
+                label = stringResource(R.string.label_return_note),
+                maxLength = 250
+            )
+            returnErrorRes?.let { resId ->
+                Text(
+                    text = stringResource(resId),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
     }
 
     loanToDelete?.let { loan ->
@@ -439,7 +473,6 @@ private fun KartuPeminjaman(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DialogPinjamLangsung(
     members: List<DataAnggota>,
@@ -448,137 +481,39 @@ private fun DialogPinjamLangsung(
     onDismiss: () -> Unit,
     onSubmit: (Int, Int, Int, String, String, String?) -> Unit
 ) {
+    val context = LocalContext.current
     val dash = stringResource(R.string.dash)
-    var selectedMember by remember(members) { mutableStateOf(members.firstOrNull()) }
-    var selectedBook by remember(books) { mutableStateOf(books.firstOrNull()) }
-    var memberMenu by remember { mutableStateOf(false) }
-    var bookMenu by remember { mutableStateOf(false) }
+    val todayIso = remember { InputFilter.todayIsoDate() }
+    var selectedMember by remember(members) { mutableStateOf<DataAnggota?>(null) }
+    var selectedBook by remember(books) { mutableStateOf<DataBuku?>(null) }
     var jumlah by remember { mutableIntStateOf(1) }
-    var tanggalPinjam by remember { mutableStateOf(InputFilter.todayIsoDate()) }
-    var tanggalJatuhTempo by remember { mutableStateOf(InputFilter.addDaysIsoDate(InputFilter.todayIsoDate(), 7)) }
+    var tanggalPinjam by remember { mutableStateOf(todayIso) }
+    var tanggalJatuhTempo by remember { mutableStateOf(InputFilter.addDaysIsoDate(todayIso, 7)) }
     var catatan by remember { mutableStateOf("") }
     var errorRes by remember { mutableStateOf<Int?>(null) }
 
     val memberLabel = selectedMember?.let {
         stringResource(R.string.member_option_format, it.namaLengkap, it.nim ?: dash)
-    } ?: stringResource(R.string.placeholder_choose_member)
+    } ?: ""
 
     val bookLabel = selectedBook?.let {
         stringResource(R.string.book_option_format, it.judul, it.stokTersedia)
-    } ?: stringResource(R.string.placeholder_choose_book)
+    } ?: ""
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.dialog_direct_loan), fontWeight = FontWeight.Bold) },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                ExposedDropdownMenuBox(expanded = memberMenu, onExpandedChange = { memberMenu = !memberMenu }) {
-                    OutlinedTextField(
-                        value = memberLabel,
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text(stringResource(R.string.label_member_required)) },
-                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = memberMenu) },
-                        modifier = Modifier
-                            .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                            .fillMaxWidth()
-                    )
-                    ExposedDropdownMenu(expanded = memberMenu, onDismissRequest = { memberMenu = false }) {
-                        members.forEach { m ->
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.member_option_format, m.namaLengkap, m.nim ?: dash)) },
-                                onClick = { selectedMember = m; memberMenu = false; errorRes = null }
-                            )
-                        }
-                    }
-                }
+    val isRequiredFilled = selectedMember != null &&
+        selectedBook != null &&
+        jumlah >= 1
 
-                ExposedDropdownMenuBox(expanded = bookMenu, onExpandedChange = { bookMenu = !bookMenu }) {
-                    OutlinedTextField(
-                        value = bookLabel,
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text(stringResource(R.string.label_book_required)) },
-                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = bookMenu) },
-                        modifier = Modifier
-                            .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                            .fillMaxWidth()
-                    )
-                    ExposedDropdownMenu(expanded = bookMenu, onDismissRequest = { bookMenu = false }) {
-                        books.forEach { b ->
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.book_option_format, b.judul, b.stokTersedia)) },
-                                onClick = {
-                                    selectedBook = b
-                                    if (jumlah > b.stokTersedia) {
-                                        jumlah = b.stokTersedia.coerceAtLeast(1)
-                                    }
-                                    bookMenu = false
-                                    errorRes = null
-                                }
-                            )
-                        }
-                    }
-                }
-
-                QuantityStepperField(
-                    value = jumlah,
-                    minValue = 1,
-                    maxValue = (selectedBook?.stokTersedia ?: 1).coerceAtLeast(1),
-                    label = stringResource(R.string.label_loan_qty),
-                    enabled = selectedBook != null && !isSubmitting,
-                    onValueChange = {
-                        jumlah = it
-                        errorRes = null
-                    }
-                )
-
-                LybrariaDatePickerField(
-                    label = stringResource(R.string.label_loan_date),
-                    selectedIsoDate = tanggalPinjam,
-                    onDateSelected = { picked ->
-                        tanggalPinjam = picked
-                        tanggalJatuhTempo = InputFilter.addDaysIsoDate(picked, 7)
-                        errorRes = null
-                    },
-                    enabled = !isSubmitting
-                )
-
-                LybrariaDatePickerField(
-                    label = stringResource(R.string.label_due_date),
-                    selectedIsoDate = tanggalJatuhTempo,
-                    onDateSelected = { picked ->
-                        tanggalJatuhTempo = picked
-                        errorRes = null
-                    },
-                    enabled = !isSubmitting
-                )
-
-                OutlinedTextField(
-                    value = catatan,
-                    onValueChange = { catatan = InputFilter.multiLineText(it, 250) },
-                    label = { Text(stringResource(R.string.label_note_optional)) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                errorRes?.let { resId ->
-                    val text = if (resId == R.string.err_qty_exceeds_stock) {
-                        stringResource(resId, selectedBook?.stokTersedia ?: 0)
-                    } else {
-                        stringResource(resId)
-                    }
-                    Text(text, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                }
-            }
-        },
+    LybrariaFormDialog(
+        title = stringResource(R.string.dialog_direct_loan),
+        onDismiss = onDismiss,
         confirmButton = {
             Button(
-                enabled = !isSubmitting,
+                enabled = !isSubmitting && isRequiredFilled,
                 onClick = {
                     val m = selectedMember
                     val b = selectedBook
+                    val today = LocalDate.now()
                     val loanDate = runCatching { LocalDate.parse(tanggalPinjam) }.getOrNull()
                     val dueDate = runCatching { LocalDate.parse(tanggalJatuhTempo) }.getOrNull()
                     when {
@@ -586,6 +521,8 @@ private fun DialogPinjamLangsung(
                         b == null -> errorRes = R.string.err_choose_book
                         jumlah < 1 -> errorRes = R.string.err_qty_min
                         jumlah > b.stokTersedia -> errorRes = R.string.err_qty_exceeds_stock
+                        loanDate != null && loanDate.isBefore(today) ->
+                            errorRes = R.string.err_loan_date_past
                         loanDate != null && dueDate != null && dueDate.isBefore(loanDate) ->
                             errorRes = R.string.err_due_before_loan
                         else -> onSubmit(
@@ -598,8 +535,129 @@ private fun DialogPinjamLangsung(
                         )
                     }
                 }
-            ) { Text(stringResource(if (isSubmitting) R.string.saving else R.string.btn_record_loan)) }
+            ) {
+                Text(stringResource(if (isSubmitting) R.string.saving else R.string.btn_record_loan))
+            }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
-    )
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        }
+    ) {
+        SearchablePickerField(
+            label = stringResource(R.string.label_member_required),
+            selectedText = memberLabel,
+            placeholder = stringResource(R.string.placeholder_choose_member),
+            dialogTitle = stringResource(R.string.dialog_pick_member),
+            searchPlaceholder = stringResource(R.string.search_pick_member_placeholder),
+            items = members,
+            selectedKey = selectedMember?.idAnggota,
+            itemKey = { it.idAnggota },
+            itemTitle = { it.namaLengkap },
+            itemSubtitle = { m ->
+                context.getString(
+                    R.string.member_picker_subtitle,
+                    m.nim ?: dash,
+                    m.programStudi ?: dash
+                )
+            },
+            matchesQuery = { m, q ->
+                m.namaLengkap.contains(q, ignoreCase = true) ||
+                    (m.nim?.contains(q, ignoreCase = true) == true) ||
+                    m.email.contains(q, ignoreCase = true) ||
+                    (m.programStudi?.contains(q, ignoreCase = true) == true)
+            },
+            onItemSelected = {
+                selectedMember = it
+                errorRes = null
+            },
+            enabled = !isSubmitting
+        )
+
+        SearchablePickerField(
+            label = stringResource(R.string.label_book_required),
+            selectedText = bookLabel,
+            placeholder = stringResource(R.string.placeholder_choose_book),
+            dialogTitle = stringResource(R.string.dialog_pick_book),
+            searchPlaceholder = stringResource(R.string.search_pick_book_placeholder),
+            items = books,
+            selectedKey = selectedBook?.idBuku,
+            itemKey = { it.idBuku },
+            itemTitle = { it.judul },
+            itemSubtitle = { b ->
+                context.getString(
+                    R.string.book_picker_subtitle,
+                    b.kodeBuku,
+                    b.penulis,
+                    b.stokTersedia
+                )
+            },
+            matchesQuery = { b, q ->
+                b.judul.contains(q, ignoreCase = true) ||
+                    b.kodeBuku.contains(q, ignoreCase = true) ||
+                    b.penulis.contains(q, ignoreCase = true) ||
+                    (b.isbn?.contains(q, ignoreCase = true) == true)
+            },
+            onItemSelected = { b ->
+                selectedBook = b
+                if (jumlah > b.stokTersedia) {
+                    jumlah = b.stokTersedia.coerceAtLeast(1)
+                }
+                errorRes = null
+            },
+            enabled = !isSubmitting
+        )
+
+        QuantityStepperField(
+            value = jumlah,
+            minValue = 1,
+            maxValue = (selectedBook?.stokTersedia ?: 1).coerceAtLeast(1),
+            label = stringResource(R.string.label_loan_qty),
+            enabled = selectedBook != null && !isSubmitting,
+            onValueChange = {
+                jumlah = it
+                errorRes = null
+            }
+        )
+
+        LybrariaDatePickerField(
+            label = stringResource(R.string.label_loan_date),
+            selectedIsoDate = tanggalPinjam,
+            onDateSelected = { picked ->
+                tanggalPinjam = picked
+                tanggalJatuhTempo = InputFilter.addDaysIsoDate(picked, 7)
+                errorRes = null
+            },
+            minIsoDate = todayIso,
+            enabled = !isSubmitting
+        )
+
+        LybrariaDatePickerField(
+            label = stringResource(R.string.label_due_date),
+            selectedIsoDate = tanggalJatuhTempo,
+            onDateSelected = { picked ->
+                tanggalJatuhTempo = picked
+                errorRes = null
+            },
+            minIsoDate = tanggalPinjam,
+            enabled = !isSubmitting
+        )
+
+        LybrariaNoteTextField(
+            value = catatan,
+            onValueChange = { catatan = it },
+            label = stringResource(R.string.label_note_optional),
+            maxLength = 250
+        )
+
+        errorRes?.let { resId ->
+            val text = if (resId == R.string.err_qty_exceeds_stock) {
+                stringResource(resId, selectedBook?.stokTersedia ?: 0)
+            } else {
+                stringResource(resId)
+            }
+            Text(text, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        }
+    }
 }

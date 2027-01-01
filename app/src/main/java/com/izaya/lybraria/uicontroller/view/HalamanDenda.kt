@@ -14,6 +14,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -37,6 +38,8 @@ fun HalamanDenda(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val statusFilter by viewModel.statusFilter.collectAsStateWithLifecycle()
+    val totalCount by viewModel.totalCount.collectAsStateWithLifecycle()
+    val statusCounts by viewModel.statusCounts.collectAsStateWithLifecycle()
     val eligibleLoans by viewModel.eligibleLoans.collectAsStateWithLifecycle()
     val isSubmitting by viewModel.isSubmitting.collectAsStateWithLifecycle()
     val feedback by viewModel.feedback.collectAsStateWithLifecycle()
@@ -49,6 +52,10 @@ fun HalamanDenda(
     var fineToDelete by remember { mutableStateOf<DataDenda?>(null) }
     var showExportMenu by remember { mutableStateOf(false) }
 
+    LaunchedEffect(Unit) {
+        viewModel.loadFines()
+    }
+
     LaunchedEffect(feedbackText) {
         feedbackText?.let {
             snackbarHostState.showSnackbar(it)
@@ -57,6 +64,7 @@ fun HalamanDenda(
     }
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             LybrariaTopAppBar(
                 title = stringResource(if (isAdmin) R.string.title_fines_admin else R.string.title_fines_member),
@@ -81,9 +89,6 @@ fun HalamanDenda(
                                 }
                             )
                         }
-                    }
-                    IconButton(onClick = viewModel::loadFines) {
-                        Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.refresh))
                     }
                 }
             )
@@ -147,48 +152,77 @@ fun HalamanDenda(
                     FilterChip(
                         selected = statusFilter == null,
                         onClick = { viewModel.onStatusFilterChange(null) },
-                        label = { Text(stringResource(R.string.all)) }
+                        label = {
+                            Text(
+                                stringResource(
+                                    R.string.filter_with_count,
+                                    stringResource(R.string.all),
+                                    totalCount
+                                )
+                            )
+                        }
                     )
                 }
                 item {
                     FilterChip(
                         selected = statusFilter == "BELUM_LUNAS",
                         onClick = { viewModel.onStatusFilterChange("BELUM_LUNAS") },
-                        label = { Text(stringResource(R.string.status_belum_lunas)) }
+                        label = {
+                            Text(
+                                stringResource(
+                                    R.string.filter_with_count,
+                                    stringResource(R.string.status_belum_lunas),
+                                    statusCounts["BELUM_LUNAS"] ?: 0
+                                )
+                            )
+                        }
                     )
                 }
                 item {
                     FilterChip(
                         selected = statusFilter == "LUNAS",
                         onClick = { viewModel.onStatusFilterChange("LUNAS") },
-                        label = { Text(stringResource(R.string.status_lunas)) }
+                        label = {
+                            Text(
+                                stringResource(
+                                    R.string.filter_with_count,
+                                    stringResource(R.string.status_lunas),
+                                    statusCounts["LUNAS"] ?: 0
+                                )
+                            )
+                        }
                     )
                 }
             }
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
 
-            when (val state = uiState) {
-                is UiState.Loading -> LoadingStateView(stringResource(R.string.loading_fines))
-                is UiState.Empty -> EmptyStateView(
-                    message = state.pesan.asString(),
-                    actionLabel = stringResource(R.string.refresh),
-                    onAction = viewModel::loadFines
-                )
-                is UiState.Error -> ErrorStateView(state.pesan.asString(), viewModel::loadFines)
-                is UiState.Content -> {
-                    LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                        contentPadding = PaddingValues(bottom = 88.dp)
-                    ) {
-                        items(state.data, key = { it.idDenda }) { fine ->
-                            KartuDenda(
-                                fine = fine,
-                                isAdmin = isAdmin,
-                                isSubmitting = isSubmitting,
-                                onPay = { fineToPay = fine },
-                                onEdit = { fineToEdit = fine },
-                                onDelete = { fineToDelete = fine }
-                            )
+            LybrariaPullToRefreshBox(
+                isLoading = uiState is UiState.Loading,
+                onRefresh = viewModel::loadFines,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+            ) {
+                when (val state = uiState) {
+                    is UiState.Loading -> LoadingStateView(stringResource(R.string.loading_fines))
+                    is UiState.Empty -> EmptyStateView(message = state.pesan.asString())
+                    is UiState.Error -> ErrorStateView(state.pesan.asString(), viewModel::loadFines)
+                    is UiState.Content -> {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                            contentPadding = PaddingValues(bottom = 88.dp)
+                        ) {
+                            items(state.data, key = { it.idDenda }) { fine ->
+                                KartuDenda(
+                                    fine = fine,
+                                    isAdmin = isAdmin,
+                                    isSubmitting = isSubmitting,
+                                    onPay = { fineToPay = fine },
+                                    onEdit = { fineToEdit = fine },
+                                    onDelete = { fineToDelete = fine }
+                                )
+                            }
                         }
                     }
                 }
@@ -197,8 +231,8 @@ fun HalamanDenda(
     }
 
     if (showCreateDialog) {
-        var selectedLoan by remember(eligibleLoans) { mutableStateOf(eligibleLoans.firstOrNull()) }
-        var loanMenuExpanded by remember { mutableStateOf(false) }
+        val context = LocalContext.current
+        var selectedLoan by remember(eligibleLoans) { mutableStateOf<com.izaya.lybraria.modeldata.DataPeminjaman?>(null) }
         var hariStr by remember { mutableStateOf("1") }
         var tarifStr by remember { mutableStateOf("1000") }
         var ket by remember { mutableStateOf("") }
@@ -207,99 +241,18 @@ fun HalamanDenda(
         val previewTotal = (hariStr.toIntOrNull() ?: 0) * (tarifStr.toDoubleOrNull() ?: 0.0)
         val selectedLoanLabel = selectedLoan?.let {
             stringResource(R.string.loan_option_format, it.kodePeminjaman, it.bukuJudul, it.anggotaNama)
-        } ?: stringResource(R.string.placeholder_choose_loan)
+        } ?: ""
 
-        AlertDialog(
-            onDismissRequest = { showCreateDialog = false },
-            title = { Text(stringResource(R.string.dialog_create_fine), fontWeight = FontWeight.Bold) },
-            text = {
-                Column(
-                    modifier = Modifier.verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
-                ) {
-                    if (eligibleLoans.isEmpty()) {
-                        Text(
-                            text = stringResource(R.string.empty_eligible_loans),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    } else {
-                        ExposedDropdownMenuBox(
-                            expanded = loanMenuExpanded,
-                            onExpandedChange = { loanMenuExpanded = !loanMenuExpanded }
-                        ) {
-                            OutlinedTextField(
-                                value = selectedLoanLabel,
-                                onValueChange = {},
-                                readOnly = true,
-                                label = { Text(stringResource(R.string.label_select_loan_required)) },
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = loanMenuExpanded) },
-                                modifier = Modifier
-                                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                                    .fillMaxWidth()
-                            )
-                            ExposedDropdownMenu(
-                                expanded = loanMenuExpanded,
-                                onDismissRequest = { loanMenuExpanded = false }
-                            ) {
-                                eligibleLoans.forEach { loan ->
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                stringResource(
-                                                    R.string.loan_option_format,
-                                                    loan.kodePeminjaman,
-                                                    loan.bukuJudul,
-                                                    loan.anggotaNama
-                                                )
-                                            )
-                                        },
-                                        onClick = {
-                                            selectedLoan = loan
-                                            loanMenuExpanded = false
-                                            errorRes = null
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    OutlinedTextField(
-                        value = hariStr,
-                        onValueChange = { hariStr = InputFilter.digitsOnly(it, 4); errorRes = null },
-                        label = { Text(stringResource(R.string.label_days_late)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = tarifStr,
-                        onValueChange = { tarifStr = InputFilter.digitsOnly(it, 7); errorRes = null },
-                        label = { Text(stringResource(R.string.label_rate_per_day)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Text(
-                        text = stringResource(R.string.fine_preview_total, formatRupiah(previewTotal)),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    OutlinedTextField(
-                        value = ket,
-                        onValueChange = { ket = InputFilter.multiLineText(it, 250) },
-                        label = { Text(stringResource(R.string.label_remarks_optional)) },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    errorRes?.let { resId ->
-                        Text(stringResource(resId), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            },
+        val isRequiredFilled = selectedLoan != null &&
+            hariStr.isNotBlank() &&
+            tarifStr.isNotBlank()
+
+        LybrariaFormDialog(
+            title = stringResource(R.string.dialog_create_fine),
+            onDismiss = { showCreateDialog = false },
             confirmButton = {
                 Button(
-                    enabled = !isSubmitting && eligibleLoans.isNotEmpty(),
+                    enabled = !isSubmitting && isRequiredFilled,
                     onClick = {
                         val loan = selectedLoan
                         val hari = hariStr.toIntOrNull()
@@ -318,7 +271,72 @@ fun HalamanDenda(
                 ) { Text(stringResource(if (isSubmitting) R.string.saving else R.string.save)) }
             },
             dismissButton = { TextButton(onClick = { showCreateDialog = false }) { Text(stringResource(R.string.cancel)) } }
-        )
+        ) {
+            if (eligibleLoans.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.empty_eligible_loans),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error
+                )
+            } else {
+                SearchablePickerField(
+                    label = stringResource(R.string.label_select_loan_required),
+                    selectedText = selectedLoanLabel,
+                    placeholder = stringResource(R.string.placeholder_choose_loan),
+                    dialogTitle = stringResource(R.string.dialog_pick_loan),
+                    searchPlaceholder = stringResource(R.string.search_pick_loan_placeholder),
+                    items = eligibleLoans,
+                    selectedKey = selectedLoan?.idPeminjaman,
+                    itemKey = { it.idPeminjaman },
+                    itemTitle = { it.kodePeminjaman },
+                    itemSubtitle = { loan ->
+                        context.getString(R.string.loan_picker_subtitle, loan.bukuJudul, loan.anggotaNama)
+                    },
+                    matchesQuery = { loan, q ->
+                        loan.kodePeminjaman.contains(q, ignoreCase = true) ||
+                            loan.bukuJudul.contains(q, ignoreCase = true) ||
+                            loan.anggotaNama.contains(q, ignoreCase = true) ||
+                            (loan.anggotaNim?.contains(q, ignoreCase = true) == true)
+                    },
+                    onItemSelected = {
+                        selectedLoan = it
+                        errorRes = null
+                    },
+                    enabled = !isSubmitting
+                )
+            }
+            OutlinedTextField(
+                value = hariStr,
+                onValueChange = { hariStr = InputFilter.digitsOnly(it, 4); errorRes = null },
+                label = { Text(stringResource(R.string.label_days_late)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = tarifStr,
+                onValueChange = { tarifStr = InputFilter.digitsOnly(it, 7); errorRes = null },
+                label = { Text(stringResource(R.string.label_rate_per_day)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Text(
+                text = stringResource(R.string.fine_preview_total, formatRupiah(previewTotal)),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            LybrariaNoteTextField(
+                value = ket,
+                onValueChange = { ket = it },
+                label = stringResource(R.string.label_remarks_optional),
+                maxLength = 250
+            )
+            errorRes?.let { resId ->
+                Text(stringResource(resId), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            }
+        }
     }
 
     fineToEdit?.let { fine ->
@@ -328,50 +346,17 @@ fun HalamanDenda(
         var errorRes by remember { mutableStateOf<Int?>(null) }
         val previewTotal = (hariStr.toIntOrNull() ?: 0) * (tarifStr.toDoubleOrNull() ?: 0.0)
 
-        AlertDialog(
-            onDismissRequest = { fineToEdit = null },
-            title = { Text(stringResource(R.string.dialog_edit_fine), fontWeight = FontWeight.Bold) },
-            text = {
-                Column(
-                    modifier = Modifier.verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
-                ) {
-                    OutlinedTextField(
-                        value = hariStr,
-                        onValueChange = { hariStr = InputFilter.digitsOnly(it, 4); errorRes = null },
-                        label = { Text(stringResource(R.string.label_days_late)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = tarifStr,
-                        onValueChange = { tarifStr = InputFilter.digitsOnly(it, 7); errorRes = null },
-                        label = { Text(stringResource(R.string.label_rate_per_day)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Text(
-                        text = stringResource(R.string.fine_preview_total, formatRupiah(previewTotal)),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    OutlinedTextField(
-                        value = ket,
-                        onValueChange = { ket = InputFilter.multiLineText(it, 250) },
-                        label = { Text(stringResource(R.string.label_remarks)) },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    errorRes?.let { resId ->
-                        Text(stringResource(resId), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            },
+        val isRequiredFilled = hariStr.isNotBlank() && tarifStr.isNotBlank()
+        val hasChanges = hariStr.trim() != fine.hariTerlambat.toString() ||
+            tarifStr.trim() != fine.tarifPerHari.toInt().toString() ||
+            ket.trim() != (fine.keterangan ?: "")
+
+        LybrariaFormDialog(
+            title = stringResource(R.string.dialog_edit_fine),
+            onDismiss = { fineToEdit = null },
             confirmButton = {
                 Button(
-                    enabled = !isSubmitting,
+                    enabled = !isSubmitting && isRequiredFilled && hasChanges,
                     onClick = {
                         val hari = hariStr.toIntOrNull()
                         val tarif = tarifStr.toDoubleOrNull()
@@ -390,37 +375,53 @@ fun HalamanDenda(
                 ) { Text(stringResource(R.string.save)) }
             },
             dismissButton = { TextButton(onClick = { fineToEdit = null }) { Text(stringResource(R.string.cancel)) } }
-        )
+        ) {
+            OutlinedTextField(
+                value = hariStr,
+                onValueChange = { hariStr = InputFilter.digitsOnly(it, 4); errorRes = null },
+                label = { Text(stringResource(R.string.label_days_late)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = tarifStr,
+                onValueChange = { tarifStr = InputFilter.digitsOnly(it, 7); errorRes = null },
+                label = { Text(stringResource(R.string.label_rate_per_day)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Text(
+                text = stringResource(R.string.fine_preview_total, formatRupiah(previewTotal)),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            LybrariaNoteTextField(
+                value = ket,
+                onValueChange = { ket = it },
+                label = stringResource(R.string.label_remarks),
+                maxLength = 250
+            )
+            errorRes?.let { resId ->
+                Text(stringResource(resId), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            }
+        }
     }
 
     fineToPay?.let { fine ->
         val cashNote = stringResource(R.string.note_paid_cash)
-        var tglBayar by remember(fine.idDenda) { mutableStateOf(InputFilter.todayIsoDate()) }
+        val todayIso = remember { InputFilter.todayIsoDate() }
+        var tglBayar by remember(fine.idDenda) { mutableStateOf(todayIso) }
         var catatanBayar by remember(fine.idDenda) { mutableStateOf(cashNote) }
 
-        AlertDialog(
-            onDismissRequest = { fineToPay = null },
-            title = { Text(stringResource(R.string.pay_fine_title), fontWeight = FontWeight.Bold) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))) {
-                    Text(stringResource(R.string.pay_fine_msg, fine.kodePeminjaman, formatRupiah(fine.totalDenda)))
-                    LybrariaDatePickerField(
-                        label = stringResource(R.string.label_paid_date),
-                        selectedIsoDate = tglBayar,
-                        onDateSelected = { tglBayar = it },
-                        enabled = !isSubmitting
-                    )
-                    OutlinedTextField(
-                        value = catatanBayar,
-                        onValueChange = { catatanBayar = InputFilter.multiLineText(it, 250) },
-                        label = { Text(stringResource(R.string.label_remarks_optional)) },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            },
+        LybrariaFormDialog(
+            title = stringResource(R.string.pay_fine_title),
+            onDismiss = { fineToPay = null },
             confirmButton = {
                 Button(
-                    enabled = !isSubmitting,
+                    enabled = !isSubmitting && tglBayar.isNotBlank(),
                     onClick = {
                         viewModel.payFine(
                             fine.idDenda,
@@ -436,7 +437,22 @@ fun HalamanDenda(
                     Text(stringResource(R.string.cancel))
                 }
             }
-        )
+        ) {
+            Text(stringResource(R.string.pay_fine_msg, fine.kodePeminjaman, formatRupiah(fine.totalDenda)))
+            LybrariaDatePickerField(
+                label = stringResource(R.string.label_paid_date),
+                selectedIsoDate = tglBayar,
+                onDateSelected = { tglBayar = it },
+                minIsoDate = todayIso,
+                enabled = !isSubmitting
+            )
+            LybrariaNoteTextField(
+                value = catatanBayar,
+                onValueChange = { catatanBayar = it },
+                label = stringResource(R.string.label_remarks_optional),
+                maxLength = 250
+            )
+        }
     }
 
     fineToDelete?.let { fine ->
