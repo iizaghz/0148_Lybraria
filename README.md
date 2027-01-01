@@ -244,10 +244,6 @@ Pengembangan pada minggu ini menyelesaikan integrasi utuh aplikasi mobile Lybrar
 
 - **Navigasi Role-Based Penuh** (`c9d74ce`): Implementasi `PetaNavigasi.kt` (`LybrariaApp`, `HostNavigasiAdmin`, `HostNavigasiAnggota`) dan entry point bersih pada `MainActivity.kt`.
 
-**Hasil:** Aplikasi Android Lybraria telah utuh terintegrasi end-to-end dengan backend REST API PostgreSQL, lolos kompilasi (`:app:assembleDebug` tanpa error), dan siap memasuki minggu evaluasi, pengujian langsung, serta koreksi akhir sebelum pengumpulan.
-
-**Status: Completed**
-
 ### 📅 Minggu 7 (25 Desember 2026 – 1 Januari 2027)
 
 **Fokus: Evaluasi Pengujian Emulator, Penyempurnaan UX Formulir, dan Perbaikan Bug Menyeluruh**
