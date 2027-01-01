@@ -27,7 +27,7 @@ Project ini dikembangkan menggunakan **Kotlin, Jetpack Compose, REST API, dan Po
 | Backend | REST API |
 | Database | PostgreSQL |
 | Autentikasi | JWT & Refresh Token |
-| Status | Integrasi Selesai — Tahap Uji & Koreksi |
+| Status | Selesai Pengembangan — Siap Evaluasi Akhir |
 
 ## 3. Identitas Mahasiswa
 
@@ -245,5 +245,27 @@ Pengembangan pada minggu ini menyelesaikan integrasi utuh aplikasi mobile Lybrar
 - **Navigasi Role-Based Penuh** (`c9d74ce`): Implementasi `PetaNavigasi.kt` (`LybrariaApp`, `HostNavigasiAdmin`, `HostNavigasiAnggota`) dan entry point bersih pada `MainActivity.kt`.
 
 **Hasil:** Aplikasi Android Lybraria telah utuh terintegrasi end-to-end dengan backend REST API PostgreSQL, lolos kompilasi (`:app:assembleDebug` tanpa error), dan siap memasuki minggu evaluasi, pengujian langsung, serta koreksi akhir sebelum pengumpulan.
+
+**Status: Completed**
+
+### 📅 Minggu 7 (25 Desember 2026 – 1 Januari 2027)
+
+**Fokus: Evaluasi Pengujian Emulator, Penyempurnaan UX Formulir, dan Perbaikan Bug Menyeluruh**
+
+Pengembangan pada minggu ini berfokus pada pengujian langsung aplikasi di emulator bersama backend PostgreSQL serta perbaikan seluruh temuan bug tata letak, validasi formulir, pencarian, dan penyegaran data pada repository **[0148_Lybraria](https://github.com/iizaghz/0148_Lybraria)**.
+
+- **Penguatan Enkripsi Sesi, Resource Fakultas-Prodi & String Validasi** (`6d82221`): Perbaikan fallback enkripsi/dekripsi `SessionManager` dengan prefix eksplisit (`enc:`/`b64:`), perbaikan target anotasi `@param:StringRes` pada `DataLybraria.kt` (0 compiler warning), penambahan daftar 10 Fakultas dan 26 Program Studi di `arrays.xml`, serta pembaruan resource string validasi NIM 11 digit dan picker.
+
+- **Komponen UI Lanjutan & Anti-Getar** (`3d5b603`): Penambahan `LybrariaFormDialog` (dialog formulir ber-viewport stabil untuk mengatasi scroll bergetar saat keyboard aktif + tap di luar kolom untuk menutup keyboard), `LybrariaNoteTextField` (`ImeAction.Done` tombol `✓` di keyboard untuk kolom deskripsi/catatan), `SearchablePickerField`, `LybrariaPullToRefreshBox`, `FakultasProdiDropdowns`, serta pembatasan tanggal lampau (`minIsoDate`) pada `LybrariaDatePickerField`.
+
+- **Debounce Pencarian & Jumlah Data pada Filter** (`c3463d0`): Pembatalan request lama (`Job.cancel()`) dengan debounce 180 ms pada seluruh ViewModel pencarian untuk mencegah *race condition*, serta penghitungan jumlah item secara akurat untuk setiap chip filter status.
+
+- **Perbaikan Nested Scaffold Insets, Pull-to-Refresh & Alur Keyboard** (`67c1205`): Penghapusan *double `WindowInsets`* pada `PetaNavigasi.kt` dan seluruh layar tab agar daftar tidak terpotong di atas *NavigationBar*, penggantian tombol refresh dengan *swipe-down* (`PullToRefreshBox`), auto-refresh saat berpindah tab (`LaunchedEffect`), serta alur keyboard `Next`/`Done` di `HalamanLogin.kt`.
+
+- **Penyempurnaan Validasi Buku, Kategori & Anggota** (`c1c270a`): Penegakan NIM tepat **11 digit angka** dengan counter `0/11`, penerapan dropdown berjenjang **Fakultas → Program Studi** di Tambah/Ubah Anggota dan Profil, tombol submit otomatis *disabled* bila kolom wajib kosong atau belum ada perubahan (`hasChanges`), validasi stok tidak kurang dari jumlah sedang dipinjam, serta angka jumlah pada chip filter Buku & Anggota.
+
+- **Penyempurnaan Sirkulasi Peminjaman & Denda** (`351ab9d`): Penonaktifan tanggal lampau pada *DatePicker* Tanggal Pinjam, Jatuh Tempo, Tanggal Kembali, dan Tanggal Bayar Tunai, penggantian pilihan Anggota, Buku, dan Transaksi Peminjaman dengan `SearchablePickerField` yang mendukung pencarian real-time, serta penggantian seluruh tombol refresh dengan *swipe-down*.
+
+**Hasil:** Seluruh fitur Admin dan Anggota pada aplikasi **Lybraria** lolos uji validasi dan kompilasi penuh (`:app:assembleDebug` dengan 0 error, 0 warning, dan 0 hardcoded text).
 
 **Status: Completed**
