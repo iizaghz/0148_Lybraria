@@ -1,20 +1,31 @@
 package com.izaya.lybraria.uicontroller.view
 
+import android.content.res.Resources
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -22,12 +33,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.izaya.lybraria.R
 import com.izaya.lybraria.modeldata.DataDenda
 import com.izaya.lybraria.modeldata.DataPeminjaman
@@ -70,6 +89,33 @@ fun LoadingStateView(message: String = stringResource(R.string.loading)) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LybrariaPullToRefreshBox(
+    isLoading: Boolean,
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit
+) {
+    var userTriggeredRefresh by remember { mutableStateOf(false) }
+
+    LaunchedEffect(isLoading) {
+        if (!isLoading) {
+            userTriggeredRefresh = false
+        }
+    }
+
+    PullToRefreshBox(
+        isRefreshing = userTriggeredRefresh && isLoading,
+        onRefresh = {
+            userTriggeredRefresh = true
+            onRefresh()
+        },
+        modifier = modifier,
+        content = content
+    )
+}
+
 @Composable
 fun EmptyStateView(
     message: String,
@@ -79,6 +125,7 @@ fun EmptyStateView(
     Box(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(dimensionResource(R.dimen.padding_large)),
         contentAlignment = Alignment.Center
     ) {
@@ -114,6 +161,7 @@ fun ErrorStateView(
     Box(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(dimensionResource(R.dimen.padding_large)),
         contentAlignment = Alignment.Center
     ) {
@@ -241,6 +289,100 @@ fun DialogKonfirmasi(
     )
 }
 
+@Composable
+fun LybrariaFormDialog(
+    title: String,
+    onDismiss: () -> Unit,
+    confirmButton: @Composable () -> Unit,
+    dismissButton: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = true
+        )
+    ) {
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 6.dp,
+            modifier = Modifier
+                .fillMaxWidth(0.92f)
+                .heightIn(max = 620.dp)
+                .pointerInput(Unit) {
+                    detectTapGestures(onTap = {
+                        focusManager.clearFocus()
+                        keyboardController?.hide()
+                    })
+                }
+        ) {
+            Column(
+                modifier = Modifier.padding(dimensionResource(R.dimen.padding_large))
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(14.dp))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f, fill = false)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small)),
+                    content = content
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (dismissButton != null) {
+                        dismissButton()
+                        Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_small)))
+                    }
+                    confirmButton()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun LybrariaNoteTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    maxLength: Int = 250,
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier
+) {
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    OutlinedTextField(
+        value = value,
+        onValueChange = { onValueChange(InputFilter.multiLineText(it, maxLength)) },
+        label = { Text(label) },
+        enabled = enabled,
+        maxLines = 3,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(
+            onDone = {
+                focusManager.clearFocus()
+                keyboardController?.hide()
+            }
+        ),
+        modifier = modifier.fillMaxWidth()
+    )
+}
+
 fun formatRupiah(amount: Double): String {
     val formatter = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("id-ID"))
     formatter.maximumFractionDigits = 0
@@ -360,6 +502,7 @@ fun LybrariaDatePickerField(
     selectedIsoDate: String,
     onDateSelected: (String) -> Unit,
     modifier: Modifier = Modifier,
+    minIsoDate: String? = null,
     enabled: Boolean = true
 ) {
     var showPicker by remember { mutableStateOf(false) }
@@ -395,9 +538,26 @@ fun LybrariaDatePickerField(
     }
 
     if (showPicker) {
+        val minMillis = minIsoDate?.let { InputFilter.isoDateToUtcMillis(it) }
+        val minYear = minIsoDate?.let { runCatching { LocalDate.parse(it).year }.getOrNull() }
+        val initialMillis = InputFilter.isoDateToUtcMillis(selectedIsoDate)
+            ?: InputFilter.isoDateToUtcMillis(InputFilter.todayIsoDate())
+        val safeInitialMillis = if (minMillis != null && initialMillis != null && initialMillis < minMillis) {
+            minMillis
+        } else {
+            initialMillis
+        }
         val pickerState = rememberDatePickerState(
-            initialSelectedDateMillis = InputFilter.isoDateToUtcMillis(selectedIsoDate)
-                ?: InputFilter.isoDateToUtcMillis(InputFilter.todayIsoDate())
+            initialSelectedDateMillis = safeInitialMillis,
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                    return minMillis == null || utcTimeMillis >= minMillis
+                }
+
+                override fun isSelectableYear(year: Int): Boolean {
+                    return minYear == null || year >= minYear
+                }
+            }
         )
         DatePickerDialog(
             onDismissRequest = { showPicker = false },
@@ -405,7 +565,9 @@ fun LybrariaDatePickerField(
                 Button(
                     onClick = {
                         pickerState.selectedDateMillis?.let { millis ->
-                            onDateSelected(InputFilter.utcMillisToIsoDate(millis))
+                            if (minMillis == null || millis >= minMillis) {
+                                onDateSelected(InputFilter.utcMillisToIsoDate(millis))
+                            }
                         }
                         showPicker = false
                     }
@@ -420,6 +582,176 @@ fun LybrariaDatePickerField(
             }
         ) {
             DatePicker(state = pickerState)
+        }
+    }
+}
+
+@Composable
+fun <T> SearchablePickerField(
+    label: String,
+    selectedText: String,
+    placeholder: String,
+    dialogTitle: String,
+    searchPlaceholder: String,
+    items: List<T>,
+    selectedKey: Any?,
+    itemKey: (T) -> Any,
+    itemTitle: (T) -> String,
+    itemSubtitle: (T) -> String,
+    matchesQuery: (T, String) -> Boolean,
+    onItemSelected: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    var showDialog by remember { mutableStateOf(false) }
+
+    Box(modifier = modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = selectedText,
+            onValueChange = {},
+            readOnly = true,
+            enabled = enabled,
+            label = { Text(label) },
+            placeholder = { Text(placeholder) },
+            trailingIcon = {
+                IconButton(
+                    onClick = { if (enabled) showDialog = true },
+                    enabled = enabled
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.ArrowDropDown,
+                        contentDescription = dialogTitle
+                    )
+                }
+            },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        if (enabled) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .clickable { showDialog = true }
+            )
+        }
+    }
+
+    if (showDialog) {
+        var query by remember { mutableStateOf("") }
+        val filtered = remember(items, query) {
+            val trimmed = query.trim()
+            if (trimmed.isEmpty()) items else items.filter { matchesQuery(it, trimmed) }
+        }
+
+        Dialog(
+            onDismissRequest = { showDialog = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Surface(
+                shape = RoundedCornerShape(24.dp),
+                color = MaterialTheme.colorScheme.surface,
+                tonalElevation = 6.dp,
+                modifier = Modifier
+                    .fillMaxWidth(0.92f)
+                    .heightIn(max = 540.dp)
+            ) {
+                Column(modifier = Modifier.padding(dimensionResource(R.dimen.padding_large))) {
+                    Text(
+                        text = dialogTitle,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    SearchBarField(
+                        value = query,
+                        onValueChange = { query = it },
+                        placeholder = searchPlaceholder
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    if (filtered.isEmpty()) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(160.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = stringResource(R.string.empty_search_picker),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f, fill = false)
+                                .heightIn(max = 320.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            items(filtered, key = { itemKey(it) }) { item ->
+                                val isSelected = selectedKey != null && itemKey(item) == selectedKey
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = if (isSelected) {
+                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                                    } else {
+                                        MaterialTheme.colorScheme.surface
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            onItemSelected(item)
+                                            showDialog = false
+                                        }
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = itemTitle(item),
+                                                style = MaterialTheme.typography.bodyLarge,
+                                                fontWeight = FontWeight.SemiBold,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            Text(
+                                                text = itemSubtitle(item),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                        if (isSelected) {
+                                            Icon(
+                                                imageVector = Icons.Outlined.Check,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        TextButton(onClick = { showDialog = false }) {
+                            Text(stringResource(R.string.close))
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -466,6 +798,143 @@ fun QuantityStepperField(
             enabled = enabled && value < safeMax
         ) {
             Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.btn_increase_qty))
+        }
+    }
+}
+
+object KatalogAkademik {
+    private val prodiArrayResIds = intArrayOf(
+        R.array.prodi_fsip,
+        R.array.prodi_feb,
+        R.array.prodi_fisipol,
+        R.array.prodi_fh,
+        R.array.prodi_fkik,
+        R.array.prodi_fkg,
+        R.array.prodi_fp,
+        R.array.prodi_ft,
+        R.array.prodi_fph,
+        R.array.prodi_vokasi
+    )
+
+    fun daftarFakultas(resources: Resources): List<String> =
+        resources.getStringArray(R.array.daftar_fakultas).toList()
+
+    fun daftarProdiUntukFakultas(resources: Resources, fakultas: String): List<String> {
+        val idx = daftarFakultas(resources).indexOfFirst { it.equals(fakultas, ignoreCase = true) }
+        if (idx !in prodiArrayResIds.indices) return emptyList()
+        return resources.getStringArray(prodiArrayResIds[idx]).toList()
+    }
+
+    fun cariFakultasDariProdi(resources: Resources, prodi: String?): String? {
+        val target = prodi?.trim().takeIf { !it.isNullOrEmpty() } ?: return null
+        val fakultasList = daftarFakultas(resources)
+        fakultasList.forEachIndexed { idx, namaFakultas ->
+            val prodis = resources.getStringArray(prodiArrayResIds[idx])
+            if (prodis.any { it.equals(target, ignoreCase = true) }) {
+                return namaFakultas
+            }
+        }
+        return null
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FakultasProdiDropdowns(
+    selectedFakultas: String,
+    selectedProdi: String,
+    onFakultasSelected: (fakultas: String, autoSelectedProdi: String) -> Unit,
+    onProdiSelected: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    val resources = LocalContext.current.resources
+    val daftarFakultas = remember(resources) { KatalogAkademik.daftarFakultas(resources) }
+    val daftarProdi = remember(resources, selectedFakultas) {
+        KatalogAkademik.daftarProdiUntukFakultas(resources, selectedFakultas)
+    }
+
+    var fakultasExpanded by remember { mutableStateOf(false) }
+    var prodiExpanded by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+    ) {
+        ExposedDropdownMenuBox(
+            expanded = fakultasExpanded && enabled,
+            onExpandedChange = { if (enabled) fakultasExpanded = !fakultasExpanded }
+        ) {
+            OutlinedTextField(
+                value = selectedFakultas,
+                onValueChange = {},
+                readOnly = true,
+                enabled = enabled,
+                label = { Text(stringResource(R.string.label_faculty)) },
+                placeholder = { Text(stringResource(R.string.placeholder_choose_faculty)) },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = fakultasExpanded) },
+                singleLine = true,
+                modifier = Modifier
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                    .fillMaxWidth()
+            )
+            ExposedDropdownMenu(
+                expanded = fakultasExpanded && enabled,
+                onDismissRequest = { fakultasExpanded = false }
+            ) {
+                daftarFakultas.forEach { fakultas ->
+                    DropdownMenuItem(
+                        text = { Text(fakultas) },
+                        onClick = {
+                            val prodis = KatalogAkademik.daftarProdiUntukFakultas(resources, fakultas)
+                            val nextProdi = if (prodis.size == 1) prodis.first() else ""
+                            onFakultasSelected(fakultas, nextProdi)
+                            fakultasExpanded = false
+                        }
+                    )
+                }
+            }
+        }
+
+        val prodiEnabled = enabled && daftarProdi.isNotEmpty()
+        ExposedDropdownMenuBox(
+            expanded = prodiExpanded && prodiEnabled,
+            onExpandedChange = { if (prodiEnabled) prodiExpanded = !prodiExpanded }
+        ) {
+            OutlinedTextField(
+                value = selectedProdi,
+                onValueChange = {},
+                readOnly = true,
+                enabled = prodiEnabled,
+                label = { Text(stringResource(R.string.label_study_program)) },
+                placeholder = {
+                    Text(
+                        stringResource(
+                            if (selectedFakultas.isBlank()) R.string.placeholder_choose_faculty_first
+                            else R.string.placeholder_choose_prodi
+                        )
+                    )
+                },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = prodiExpanded && prodiEnabled) },
+                singleLine = true,
+                modifier = Modifier
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                    .fillMaxWidth()
+            )
+            ExposedDropdownMenu(
+                expanded = prodiExpanded && prodiEnabled,
+                onDismissRequest = { prodiExpanded = false }
+            ) {
+                daftarProdi.forEach { prodi ->
+                    DropdownMenuItem(
+                        text = { Text(prodi) },
+                        onClick = {
+                            onProdiSelected(prodi)
+                            prodiExpanded = false
+                        }
+                    )
+                }
+            }
         }
     }
 }
