@@ -10,6 +10,8 @@ import com.izaya.lybraria.modeldata.UiText
 import com.izaya.lybraria.repositori.HasilApi
 import com.izaya.lybraria.repositori.RepositoryLybraria
 import com.izaya.lybraria.uicontroller.view.UiState
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,11 +33,19 @@ class AnggotaViewModel(
     private val _statusFilter = MutableStateFlow<String?>(null)
     val statusFilter: StateFlow<String?> = _statusFilter.asStateFlow()
 
+    private val _totalCount = MutableStateFlow(0)
+    val totalCount: StateFlow<Int> = _totalCount.asStateFlow()
+
+    private val _statusCounts = MutableStateFlow<Map<String, Int>>(emptyMap())
+    val statusCounts: StateFlow<Map<String, Int>> = _statusCounts.asStateFlow()
+
     private val _isSubmitting = MutableStateFlow(false)
     val isSubmitting: StateFlow<Boolean> = _isSubmitting.asStateFlow()
 
     private val _feedback = MutableStateFlow<UiText?>(null)
     val feedback: StateFlow<UiText?> = _feedback.asStateFlow()
+
+    private var membersLoadJob: Job? = null
 
     fun loadProfile() {
         viewModelScope.launch {
@@ -49,7 +59,7 @@ class AnggotaViewModel(
 
     fun onSearchChange(query: String) {
         _searchQuery.value = query
-        loadMembers()
+        loadMembers(debounceMs = 180L)
     }
 
     fun onStatusFilterChange(status: String?) {
@@ -57,15 +67,26 @@ class AnggotaViewModel(
         loadMembers()
     }
 
-    fun loadMembers() {
-        viewModelScope.launch {
+    fun loadMembers(debounceMs: Long = 0L) {
+        membersLoadJob?.cancel()
+        membersLoadJob = viewModelScope.launch {
+            if (debounceMs > 0L) delay(debounceMs)
             _membersState.value = UiState.Loading
-            when (val res = repository.getMembers(_searchQuery.value, _statusFilter.value)) {
+            when (val res = repository.getMembers(_searchQuery.value, null)) {
                 is HasilApi.Sukses -> {
-                    _membersState.value = if (res.data.isEmpty()) {
+                    val allMembers = res.data
+                    _totalCount.value = allMembers.size
+                    _statusCounts.value = allMembers.groupingBy { it.statusAkun.uppercase() }.eachCount()
+                    val activeFilter = _statusFilter.value
+                    val filtered = if (activeFilter == null) {
+                        allMembers
+                    } else {
+                        allMembers.filter { it.statusAkun.equals(activeFilter, ignoreCase = true) }
+                    }
+                    _membersState.value = if (filtered.isEmpty()) {
                         UiState.Empty(UiText.StringResource(R.string.empty_members))
                     } else {
-                        UiState.Content(res.data)
+                        UiState.Content(filtered)
                     }
                 }
                 is HasilApi.Gagal -> _membersState.value = UiState.Error(res.pesan)

@@ -9,6 +9,8 @@ import com.izaya.lybraria.modeldata.UiText
 import com.izaya.lybraria.repositori.HasilApi
 import com.izaya.lybraria.repositori.RepositoryLybraria
 import com.izaya.lybraria.uicontroller.view.UiState
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,17 +32,21 @@ class KategoriViewModel(
     private val _feedback = MutableStateFlow<UiText?>(null)
     val feedback: StateFlow<UiText?> = _feedback.asStateFlow()
 
+    private var loadJob: Job? = null
+
     init {
         loadCategories()
     }
 
     fun onSearchChange(query: String) {
         _searchQuery.value = query
-        loadCategories()
+        loadCategories(debounceMs = 180L)
     }
 
-    fun loadCategories() {
-        viewModelScope.launch {
+    fun loadCategories(debounceMs: Long = 0L) {
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
+            if (debounceMs > 0L) delay(debounceMs)
             _uiState.value = UiState.Loading
             when (val res = repository.getCategories(_searchQuery.value)) {
                 is HasilApi.Sukses -> {

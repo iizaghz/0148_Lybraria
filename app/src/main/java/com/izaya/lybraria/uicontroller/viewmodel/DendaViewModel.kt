@@ -10,6 +10,8 @@ import com.izaya.lybraria.repositori.RepositoryLybraria
 import com.izaya.lybraria.repositori.SessionManager
 import com.izaya.lybraria.uicontroller.view.FormatArsip
 import com.izaya.lybraria.uicontroller.view.UiState
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,6 +35,12 @@ class DendaViewModel(
     private val _statusFilter = MutableStateFlow<String?>(null)
     val statusFilter: StateFlow<String?> = _statusFilter.asStateFlow()
 
+    private val _totalCount = MutableStateFlow(0)
+    val totalCount: StateFlow<Int> = _totalCount.asStateFlow()
+
+    private val _statusCounts = MutableStateFlow<Map<String, Int>>(emptyMap())
+    val statusCounts: StateFlow<Map<String, Int>> = _statusCounts.asStateFlow()
+
     private val _eligibleLoans = MutableStateFlow<List<DataPeminjaman>>(emptyList())
     val eligibleLoans: StateFlow<List<DataPeminjaman>> = _eligibleLoans.asStateFlow()
 
@@ -42,13 +50,15 @@ class DendaViewModel(
     private val _feedback = MutableStateFlow<UiText?>(null)
     val feedback: StateFlow<UiText?> = _feedback.asStateFlow()
 
+    private var finesLoadJob: Job? = null
+
     init {
         loadFines()
     }
 
     fun onSearchChange(query: String) {
         _searchQuery.value = query
-        loadFines()
+        loadFines(debounceMs = 180L)
     }
 
     fun onStatusFilterChange(status: String?) {
@@ -56,15 +66,26 @@ class DendaViewModel(
         loadFines()
     }
 
-    fun loadFines() {
-        viewModelScope.launch {
+    fun loadFines(debounceMs: Long = 0L) {
+        finesLoadJob?.cancel()
+        finesLoadJob = viewModelScope.launch {
+            if (debounceMs > 0L) delay(debounceMs)
             _uiState.value = UiState.Loading
-            when (val res = repository.getFines(_searchQuery.value, _statusFilter.value)) {
+            when (val res = repository.getFines(_searchQuery.value, null)) {
                 is HasilApi.Sukses -> {
-                    _uiState.value = if (res.data.isEmpty()) {
+                    val allFines = res.data
+                    _totalCount.value = allFines.size
+                    _statusCounts.value = allFines.groupingBy { it.statusDenda.uppercase() }.eachCount()
+                    val activeFilter = _statusFilter.value
+                    val filtered = if (activeFilter == null) {
+                        allFines
+                    } else {
+                        allFines.filter { it.statusDenda.equals(activeFilter, ignoreCase = true) }
+                    }
+                    _uiState.value = if (filtered.isEmpty()) {
                         UiState.Empty(UiText.StringResource(R.string.empty_fines))
                     } else {
-                        UiState.Content(res.data)
+                        UiState.Content(filtered)
                     }
                 }
                 is HasilApi.Gagal -> _uiState.value = UiState.Error(res.pesan)

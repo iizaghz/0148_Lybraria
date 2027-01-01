@@ -7,6 +7,8 @@ import com.izaya.lybraria.modeldata.*
 import com.izaya.lybraria.repositori.HasilApi
 import com.izaya.lybraria.repositori.RepositoryLybraria
 import com.izaya.lybraria.uicontroller.view.UiState
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -34,6 +36,8 @@ class BukuViewModel(
     private val _feedback = MutableStateFlow<UiText?>(null)
     val feedback: StateFlow<UiText?> = _feedback.asStateFlow()
 
+    private var booksLoadJob: Job? = null
+
     init {
         refreshAll()
     }
@@ -54,7 +58,7 @@ class BukuViewModel(
 
     fun onSearchChange(query: String) {
         _searchQuery.value = query
-        loadBooks()
+        loadBooks(debounceMs = 180L)
     }
 
     fun onCategorySelected(categoryId: Int?) {
@@ -62,8 +66,10 @@ class BukuViewModel(
         loadBooks()
     }
 
-    fun loadBooks() {
-        viewModelScope.launch {
+    fun loadBooks(debounceMs: Long = 0L) {
+        booksLoadJob?.cancel()
+        booksLoadJob = viewModelScope.launch {
+            if (debounceMs > 0L) delay(debounceMs)
             _booksState.value = UiState.Loading
             when (val res = repository.getBooks(_searchQuery.value, _selectedCategoryId.value)) {
                 is HasilApi.Sukses -> {
@@ -84,7 +90,7 @@ class BukuViewModel(
             when (val res = repository.createBook(request)) {
                 is HasilApi.Sukses -> {
                     _feedback.value = UiText.StringResource(R.string.msg_book_created, res.data.judul)
-                    loadBooks()
+                    refreshAll()
                     onSuccess()
                 }
                 is HasilApi.Gagal -> _feedback.value = res.pesan
@@ -99,7 +105,7 @@ class BukuViewModel(
             when (val res = repository.updateBook(id, request)) {
                 is HasilApi.Sukses -> {
                     _feedback.value = UiText.StringResource(R.string.msg_book_updated, res.data.judul)
-                    loadBooks()
+                    refreshAll()
                     onSuccess()
                 }
                 is HasilApi.Gagal -> _feedback.value = res.pesan
@@ -114,7 +120,7 @@ class BukuViewModel(
             when (val res = repository.deleteBook(id)) {
                 is HasilApi.Sukses -> {
                     _feedback.value = UiText.StringResource(R.string.msg_book_deleted)
-                    loadBooks()
+                    refreshAll()
                 }
                 is HasilApi.Gagal -> _feedback.value = res.pesan
             }

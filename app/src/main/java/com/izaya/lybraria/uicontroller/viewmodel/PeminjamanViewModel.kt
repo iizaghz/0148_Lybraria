@@ -10,6 +10,8 @@ import com.izaya.lybraria.repositori.RepositoryLybraria
 import com.izaya.lybraria.repositori.SessionManager
 import com.izaya.lybraria.uicontroller.view.FormatArsip
 import com.izaya.lybraria.uicontroller.view.UiState
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,6 +35,12 @@ class PeminjamanViewModel(
     private val _statusFilter = MutableStateFlow<String?>(null)
     val statusFilter: StateFlow<String?> = _statusFilter.asStateFlow()
 
+    private val _totalCount = MutableStateFlow(0)
+    val totalCount: StateFlow<Int> = _totalCount.asStateFlow()
+
+    private val _statusCounts = MutableStateFlow<Map<String, Int>>(emptyMap())
+    val statusCounts: StateFlow<Map<String, Int>> = _statusCounts.asStateFlow()
+
     private val _activeMembers = MutableStateFlow<List<DataAnggota>>(emptyList())
     val activeMembers: StateFlow<List<DataAnggota>> = _activeMembers.asStateFlow()
 
@@ -44,6 +52,8 @@ class PeminjamanViewModel(
 
     private val _feedback = MutableStateFlow<UiText?>(null)
     val feedback: StateFlow<UiText?> = _feedback.asStateFlow()
+
+    private var loansLoadJob: Job? = null
 
     init {
         loadLoans()
@@ -61,7 +71,7 @@ class PeminjamanViewModel(
 
     fun onSearchChange(query: String) {
         _searchQuery.value = query
-        loadLoans()
+        loadLoans(debounceMs = 180L)
     }
 
     fun onStatusFilterChange(status: String?) {
@@ -69,15 +79,26 @@ class PeminjamanViewModel(
         loadLoans()
     }
 
-    fun loadLoans() {
-        viewModelScope.launch {
+    fun loadLoans(debounceMs: Long = 0L) {
+        loansLoadJob?.cancel()
+        loansLoadJob = viewModelScope.launch {
+            if (debounceMs > 0L) delay(debounceMs)
             _uiState.value = UiState.Loading
-            when (val res = repository.getLoans(_searchQuery.value, _statusFilter.value)) {
+            when (val res = repository.getLoans(_searchQuery.value, null)) {
                 is HasilApi.Sukses -> {
-                    _uiState.value = if (res.data.isEmpty()) {
+                    val allLoans = res.data
+                    _totalCount.value = allLoans.size
+                    _statusCounts.value = allLoans.groupingBy { it.statusPeminjaman.uppercase() }.eachCount()
+                    val activeFilter = _statusFilter.value
+                    val filtered = if (activeFilter == null) {
+                        allLoans
+                    } else {
+                        allLoans.filter { it.statusPeminjaman.equals(activeFilter, ignoreCase = true) }
+                    }
+                    _uiState.value = if (filtered.isEmpty()) {
                         UiState.Empty(UiText.StringResource(R.string.empty_loans))
                     } else {
-                        UiState.Content(res.data)
+                        UiState.Content(filtered)
                     }
                 }
                 is HasilApi.Gagal -> _uiState.value = UiState.Error(res.pesan)
