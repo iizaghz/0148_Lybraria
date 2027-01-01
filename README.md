@@ -27,7 +27,6 @@ Project ini dikembangkan menggunakan **Kotlin, Jetpack Compose, REST API, dan Po
 | Backend | REST API |
 | Database | PostgreSQL |
 | Autentikasi | JWT & Refresh Token |
-| Status | Selesai Pengembangan — Siap Evaluasi Akhir |
 
 ## 3. Identitas Mahasiswa
 
@@ -262,6 +261,3 @@ Pengembangan pada minggu ini berfokus pada pengujian langsung aplikasi di emulat
 
 - **Penyempurnaan Sirkulasi Peminjaman & Denda** (`351ab9d`): Penonaktifan tanggal lampau pada *DatePicker* Tanggal Pinjam, Jatuh Tempo, Tanggal Kembali, dan Tanggal Bayar Tunai, penggantian pilihan Anggota, Buku, dan Transaksi Peminjaman dengan `SearchablePickerField` yang mendukung pencarian real-time, serta penggantian seluruh tombol refresh dengan *swipe-down*.
 
-**Hasil:** Seluruh fitur Admin dan Anggota pada aplikasi **Lybraria** lolos uji validasi dan kompilasi penuh (`:app:assembleDebug` dengan 0 error, 0 warning, dan 0 hardcoded text).
-
-**Status: Completed**
