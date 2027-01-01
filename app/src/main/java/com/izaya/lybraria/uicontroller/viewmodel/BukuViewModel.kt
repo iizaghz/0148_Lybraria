@@ -24,6 +24,9 @@ class BukuViewModel(
     private val _categories = MutableStateFlow<List<DataKategori>>(emptyList())
     val categories: StateFlow<List<DataKategori>> = _categories.asStateFlow()
 
+    private val _allBookCodes = MutableStateFlow<List<String>>(emptyList())
+    val allBookCodes: StateFlow<List<String>> = _allBookCodes.asStateFlow()
+
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
@@ -45,6 +48,18 @@ class BukuViewModel(
     fun refreshAll() {
         loadCategories()
         loadBooks()
+        if (_searchQuery.value.isNotBlank() || _selectedCategoryId.value != null) {
+            loadAllBookCodes()
+        }
+    }
+
+    private fun loadAllBookCodes() {
+        viewModelScope.launch {
+            val res = repository.getBooks("", null)
+            if (res is HasilApi.Sukses) {
+                _allBookCodes.value = res.data.map { it.kodeBuku }
+            }
+        }
     }
 
     fun loadCategories() {
@@ -73,6 +88,9 @@ class BukuViewModel(
             _booksState.value = UiState.Loading
             when (val res = repository.getBooks(_searchQuery.value, _selectedCategoryId.value)) {
                 is HasilApi.Sukses -> {
+                    if (_searchQuery.value.isBlank() && _selectedCategoryId.value == null) {
+                        _allBookCodes.value = res.data.map { it.kodeBuku }
+                    }
                     _booksState.value = if (res.data.isEmpty()) {
                         UiState.Empty(UiText.StringResource(R.string.empty_books))
                     } else {

@@ -365,4 +365,8 @@
     <string name="dialog_pick_loan">Pilih Transaksi Peminjaman</string>
     <string name="search_pick_loan_placeholder">Cari kode pinjam, judul buku, atau anggota…</string>
     <string name="loan_picker_subtitle">%1$s • %2$s</string>
+    <string name="placeholder_choose_rack">Pilih Lokasi Rak</string>
+    <string name="dialog_pick_rack">Pilih Lokasi Rak</string>
+    <string name="search_pick_rack_placeholder">Cari kode rak, lantai, atau zona…</string>
+    <string name="rack_custom_subtitle">Lokasi rak tersimpan</string>
 </resources>

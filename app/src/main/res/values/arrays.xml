@@ -69,4 +69,32 @@
         <item>Akuntansi Lembaga Keuangan Syariah</item>
         <item>Teknologi Rekayasa Otomotif</item>
     </string-array>
+
+    <string-array name="daftar_lokasi_rak">
+        <item>RAK-A1|Lantai 1 • Zona A</item>
+        <item>RAK-A2|Lantai 1 • Zona A</item>
+        <item>RAK-A3|Lantai 1 • Zona A</item>
+        <item>RAK-A4|Lantai 1 • Zona A</item>
+        <item>RAK-A5|Lantai 1 • Zona A</item>
+        <item>RAK-B1|Lantai 1 • Zona B</item>
+        <item>RAK-B2|Lantai 1 • Zona B</item>
+        <item>RAK-B3|Lantai 1 • Zona B</item>
+        <item>RAK-B4|Lantai 1 • Zona B</item>
+        <item>RAK-B5|Lantai 1 • Zona B</item>
+        <item>RAK-C1|Lantai 2 • Zona C</item>
+        <item>RAK-C2|Lantai 2 • Zona C</item>
+        <item>RAK-C3|Lantai 2 • Zona C</item>
+        <item>RAK-C4|Lantai 2 • Zona C</item>
+        <item>RAK-C5|Lantai 2 • Zona C</item>
+        <item>RAK-D1|Lantai 2 • Zona D</item>
+        <item>RAK-D2|Lantai 2 • Zona D</item>
+        <item>RAK-D3|Lantai 2 • Zona D</item>
+        <item>RAK-D4|Lantai 2 • Zona D</item>
+        <item>RAK-D5|Lantai 2 • Zona D</item>
+        <item>RAK-E1|Lantai 3 • Zona E</item>
+        <item>RAK-E2|Lantai 3 • Zona E</item>
+        <item>RAK-E3|Lantai 3 • Zona E</item>
+        <item>RAK-E4|Lantai 3 • Zona E</item>
+        <item>RAK-E5|Lantai 3 • Zona E</item>
+    </string-array>
 </resources>

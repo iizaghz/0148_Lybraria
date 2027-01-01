@@ -2,6 +2,7 @@ package com.izaya.lybraria.uicontroller.view
 
 import android.content.res.Resources
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
@@ -9,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -33,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -434,6 +437,31 @@ object InputFilter {
             .filter { it.isLetterOrDigit() || it == '-' || it == '_' }
             .take(maxLength)
 
+    /** Prefix singkat kategori untuk kode buku (contoh: "Teknologi Informasi" -> "TI"). */
+    fun categoryPrefix(categoryName: String?): String {
+        val stopWords = setOf("dan", "and", "of", "di", "ke", "dari", "yang")
+        val words = categoryName
+            .orEmpty()
+            .split(Regex("[^A-Za-z]+"))
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && it.lowercase(Locale.ROOT) !in stopWords }
+        return when {
+            words.size >= 2 -> words.take(3).joinToString("") { it.first().uppercaseChar().toString() }
+            words.size == 1 -> words.first().take(2).uppercase(Locale.ROOT).ifEmpty { "UM" }
+            else -> "UM"
+        }
+    }
+
+    /** Menghasilkan kode buku otomatis berikutnya dalam format BK-<KODE_KATEGORI>-<NNN>. */
+    fun generateNextBookCode(categoryName: String?, existingCodes: Collection<String>): String {
+        val prefix = "BK-${categoryPrefix(categoryName)}-"
+        val maxNumber = existingCodes.mapNotNull { raw ->
+            val upper = raw.trim().uppercase(Locale.ROOT)
+            if (upper.startsWith(prefix)) upper.removePrefix(prefix).toIntOrNull() else null
+        }.maxOrNull() ?: 0
+        return String.format(Locale.ROOT, "%s%03d", prefix, maxNumber + 1)
+    }
+
     /** ISBN: angka, '-', dan huruf X (untuk ISBN-10). */
     fun isbnOnly(value: String, maxLength: Int = 20): String =
         value.uppercase(Locale.ROOT)
@@ -802,6 +830,120 @@ fun QuantityStepperField(
     }
 }
 
+@Composable
+fun StockStepperField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    minValue: Int = 0,
+    maxValue: Int = 99_999,
+    label: String,
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier
+) {
+    val safeMin = minValue.coerceAtLeast(0)
+    val safeMax = maxValue.coerceAtLeast(safeMin)
+    val currentInt = value.toIntOrNull()
+    val canDecrease = enabled && currentInt != null && currentInt > safeMin
+    val canIncrease = enabled && (currentInt == null || currentInt < safeMax)
+    val outlineColor = MaterialTheme.colorScheme.outline
+    val dividerColor = MaterialTheme.colorScheme.outlineVariant
+    val shape = RoundedCornerShape(8.dp)
+
+    Column(modifier = modifier) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 4.dp, bottom = 2.dp)
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(46.dp)
+                .clip(shape)
+                .border(1.dp, outlineColor, shape),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .width(40.dp)
+                    .fillMaxHeight()
+                    .clickable(enabled = canDecrease) {
+                        val next = ((currentInt ?: safeMin) - 1).coerceAtLeast(safeMin)
+                        onValueChange(next.toString())
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Remove,
+                    contentDescription = stringResource(R.string.btn_decrease_qty),
+                    modifier = Modifier.size(18.dp),
+                    tint = if (canDecrease) {
+                        MaterialTheme.colorScheme.onSurface
+                    } else {
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+                    }
+                )
+            }
+
+            VerticalDivider(modifier = Modifier.fillMaxHeight(), color = dividerColor)
+
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
+                contentAlignment = Alignment.Center
+            ) {
+                BasicTextField(
+                    value = value,
+                    onValueChange = { raw -> onValueChange(InputFilter.digitsOnly(raw, 5)) },
+                    enabled = enabled,
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center
+                    ),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp)
+                )
+            }
+
+            VerticalDivider(modifier = Modifier.fillMaxHeight(), color = dividerColor)
+
+            Box(
+                modifier = Modifier
+                    .width(40.dp)
+                    .fillMaxHeight()
+                    .clickable(enabled = canIncrease) {
+                        val next = ((currentInt ?: (safeMin - 1)) + 1).coerceIn(safeMin, safeMax)
+                        onValueChange(next.toString())
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Add,
+                    contentDescription = stringResource(R.string.btn_increase_qty),
+                    modifier = Modifier.size(18.dp),
+                    tint = if (canIncrease) {
+                        MaterialTheme.colorScheme.onSurface
+                    } else {
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+                    }
+                )
+            }
+        }
+    }
+}
+
+data class LokasiRakOption(
+    val kode: String,
+    val keterangan: String
+)
+
 object KatalogAkademik {
     private val prodiArrayResIds = intArrayOf(
         R.array.prodi_fsip,
@@ -815,6 +957,21 @@ object KatalogAkademik {
         R.array.prodi_fph,
         R.array.prodi_vokasi
     )
+
+    fun daftarLokasiRak(resources: Resources, currentCode: String? = null): List<LokasiRakOption> {
+        val base = resources.getStringArray(R.array.daftar_lokasi_rak).mapNotNull { entry ->
+            val parts = entry.split("|", limit = 2)
+            val kode = parts.getOrNull(0)?.trim().orEmpty()
+            val ket = parts.getOrNull(1)?.trim().orEmpty()
+            if (kode.isNotEmpty()) LokasiRakOption(kode, ket) else null
+        }
+        val cleanCurrent = currentCode?.trim().orEmpty()
+        return if (cleanCurrent.isNotEmpty() && base.none { it.kode.equals(cleanCurrent, ignoreCase = true) }) {
+            listOf(LokasiRakOption(cleanCurrent, resources.getString(R.string.rack_custom_subtitle))) + base
+        } else {
+            base
+        }
+    }
 
     fun daftarFakultas(resources: Resources): List<String> =
         resources.getStringArray(R.array.daftar_fakultas).toList()
