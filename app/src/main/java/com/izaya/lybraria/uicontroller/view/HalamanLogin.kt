@@ -1,10 +1,12 @@
 package com.izaya.lybraria.uicontroller.view
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -15,9 +17,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -34,6 +40,8 @@ fun HalamanLogin(
     viewModel: LoginViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
     var passwordVisible by remember { mutableStateOf(false) }
     var showServerDialog by remember { mutableStateOf(false) }
 
@@ -43,6 +51,12 @@ fun HalamanLogin(
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
                 .padding(innerPadding)
+                .pointerInput(Unit) {
+                    detectTapGestures(onTap = {
+                        focusManager.clearFocus()
+                        keyboardController?.hide()
+                    })
+                }
         ) {
             IconButton(
                 onClick = { showServerDialog = true },
@@ -131,7 +145,10 @@ fun HalamanLogin(
                             label = { Text(stringResource(R.string.label_identifier)) },
                             placeholder = { Text(stringResource(R.string.placeholder_identifier)) },
                             leadingIcon = { Icon(Icons.Outlined.Person, contentDescription = null) },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Email,
+                                imeAction = ImeAction.Next
+                            ),
                             isError = idErrorText != null,
                             supportingText = idErrorText?.let { err -> { Text(err) } },
                             singleLine = true,
@@ -159,7 +176,19 @@ fun HalamanLogin(
                                 }
                             },
                             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Password,
+                                imeAction = ImeAction.Done
+                            ),
+                            keyboardActions = KeyboardActions(
+                                onDone = {
+                                    focusManager.clearFocus()
+                                    keyboardController?.hide()
+                                    if (!state.isLoading && state.identifier.isNotBlank() && state.password.isNotEmpty()) {
+                                        viewModel.submitLogin()
+                                    }
+                                }
+                            ),
                             isError = pwErrorText != null,
                             supportingText = pwErrorText?.let { err -> { Text(err) } },
                             singleLine = true,
@@ -189,7 +218,7 @@ fun HalamanLogin(
 
                         Button(
                             onClick = viewModel::submitLogin,
-                            enabled = !state.isLoading,
+                            enabled = !state.isLoading && state.identifier.isNotBlank() && state.password.isNotEmpty(),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(50.dp),
@@ -253,13 +282,17 @@ fun HalamanLogin(
                 }
             },
             confirmButton = {
-                Button(onClick = {
-                    if (viewModel.updateBaseUrl(urlInput)) {
-                        showServerDialog = false
-                    } else {
-                        urlErrorRes = R.string.err_url_invalid
+                val hasChanges = urlInput.trim() != state.baseUrl.trim()
+                Button(
+                    enabled = urlInput.isNotBlank() && hasChanges,
+                    onClick = {
+                        if (viewModel.updateBaseUrl(urlInput)) {
+                            showServerDialog = false
+                        } else {
+                            urlErrorRes = R.string.err_url_invalid
+                        }
                     }
-                }) {
+                ) {
                     Text(stringResource(R.string.save))
                 }
             },

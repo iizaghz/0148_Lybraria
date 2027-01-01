@@ -38,6 +38,10 @@ fun HalamanDasborAdmin(
     val snackbarHostState = remember { SnackbarHostState() }
     var showLogoutConfirm by remember { mutableStateOf(false) }
 
+    LaunchedEffect(Unit) {
+        viewModel.loadSummary()
+    }
+
     LaunchedEffect(pesanText) {
         pesanText?.let {
             snackbarHostState.showSnackbar(it)
@@ -46,6 +50,7 @@ fun HalamanDasborAdmin(
     }
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
                 title = {
@@ -59,9 +64,6 @@ fun HalamanDasborAdmin(
                     }
                 },
                 actions = {
-                    IconButton(onClick = viewModel::loadSummary) {
-                        Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.refresh))
-                    }
                     IconButton(onClick = { showLogoutConfirm = true }) {
                         Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = stringResource(R.string.logout))
                     }
@@ -70,7 +72,9 @@ fun HalamanDasborAdmin(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
-        Box(
+        LybrariaPullToRefreshBox(
+            isLoading = uiState is UiState.Loading,
+            onRefresh = viewModel::loadSummary,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)

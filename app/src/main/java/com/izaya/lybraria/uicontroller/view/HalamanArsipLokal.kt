@@ -42,6 +42,10 @@ fun HalamanArsipLokal(
         viewModel.loadArchives()
     }
 
+    LaunchedEffect(Unit) {
+        viewModel.loadArchives()
+    }
+
     LaunchedEffect(feedbackText) {
         feedbackText?.let {
             snackbarHostState.showSnackbar(it)
@@ -50,6 +54,7 @@ fun HalamanArsipLokal(
     }
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
                 title = {
@@ -61,17 +66,14 @@ fun HalamanArsipLokal(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                },
-                actions = {
-                    IconButton(onClick = viewModel::loadArchives) {
-                        Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.refresh))
-                    }
                 }
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
-        Box(
+        LybrariaPullToRefreshBox(
+            isLoading = filesState is UiState.Loading,
+            onRefresh = viewModel::loadArchives,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
@@ -79,14 +81,11 @@ fun HalamanArsipLokal(
         ) {
             when (val state = filesState) {
                 is UiState.Loading -> LoadingStateView(stringResource(R.string.loading_archives))
-                is UiState.Empty -> EmptyStateView(
-                    message = state.pesan.asString(),
-                    actionLabel = stringResource(R.string.refresh),
-                    onAction = viewModel::loadArchives
-                )
+                is UiState.Empty -> EmptyStateView(message = state.pesan.asString())
                 is UiState.Error -> ErrorStateView(state.pesan.asString(), viewModel::loadArchives)
                 is UiState.Content -> {
                     LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                         contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp)
                     ) {

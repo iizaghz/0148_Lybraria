@@ -9,12 +9,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -39,18 +39,14 @@ fun HalamanProfilAnggota(
     }
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            LybrariaTopAppBar(
-                title = stringResource(R.string.title_profile),
-                actions = {
-                    IconButton(onClick = viewModel::loadProfile) {
-                        Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.refresh))
-                    }
-                }
-            )
+            LybrariaTopAppBar(title = stringResource(R.string.title_profile))
         }
     ) { innerPadding ->
-        Box(
+        LybrariaPullToRefreshBox(
+            isLoading = profileState is UiState.Loading,
+            onRefresh = viewModel::loadProfile,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
@@ -88,6 +84,10 @@ private fun IsiProfil(
     onLogoutClick: () -> Unit
 ) {
     val dash = stringResource(R.string.dash)
+    val resources = LocalContext.current.resources
+    val fakultasLabel = remember(resources, user.programStudi) {
+        KatalogAkademik.cariFakultasDariProdi(resources, user.programStudi)
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -133,6 +133,8 @@ private fun IsiProfil(
                 BarisProfil(stringResource(R.string.profile_nim), user.nim ?: dash)
                 HorizontalDivider()
                 BarisProfil(stringResource(R.string.profile_email), user.email)
+                HorizontalDivider()
+                BarisProfil(stringResource(R.string.profile_faculty), fakultasLabel ?: dash)
                 HorizontalDivider()
                 BarisProfil(stringResource(R.string.profile_prodi), user.programStudi ?: dash)
                 HorizontalDivider()

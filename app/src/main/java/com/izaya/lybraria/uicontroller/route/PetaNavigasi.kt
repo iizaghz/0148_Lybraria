@@ -87,7 +87,7 @@ fun HostNavigasiAdmin(
         NavHost(
             navController = navController,
             startDestination = DestinasiDasborAdmin.route,
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier.padding(bottom = innerPadding.calculateBottomPadding())
         ) {
             composable(DestinasiDasborAdmin.route) {
                 HalamanDasborAdmin(currentUser = currentUser)
@@ -149,7 +149,7 @@ fun HostNavigasiAnggota(
         NavHost(
             navController = navController,
             startDestination = DestinasiKatalogAnggota.route,
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier.padding(bottom = innerPadding.calculateBottomPadding())
         ) {
             composable(DestinasiKatalogAnggota.route) {
                 HalamanBuku(isAdmin = false, showTopBar = true)

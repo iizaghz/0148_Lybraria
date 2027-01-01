@@ -1,6 +1,7 @@
 package com.izaya.lybraria.uicontroller.view
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.*
@@ -17,6 +18,7 @@ fun HalamanMasterAdmin() {
     val tabResIds = listOf(R.string.tab_books, R.string.tab_categories, R.string.tab_members)
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             Column {
                 LybrariaTopAppBar(title = stringResource(R.string.title_master_data))
