@@ -58,31 +58,31 @@ Pengembangan Lybraria dipisahkan menjadi dua repository agar pengelolaan aplikas
 - **JWT & Refresh Token** — Autentikasi dan pengelolaan sesi pengguna.
 - **Local File Storage** — Penyimpanan dan pembacaan berkas lokal Android.
 
-Implementasi dilakukan secara bertahap. Pengembangan backend telah dimulai, sedangkan aplikasi mobile masih mengikuti tahapan pengembangan project.
-
-## 6. Fitur Utama
+## 6. Fitur Utama & Status Implementasi
 
 ### Admin
 
-- Login dan logout.
-- Mengelola data buku (CRUDS).
-- Mengelola kategori buku (CRUDS).
-- Mengelola data anggota (CRUDS).
-- Mengelola peminjaman dan pengembalian buku (CRUDS).
-- Mengelola denda keterlambatan (CRUDS).
-- Melihat ringkasan informasi pada dashboard.
-- Menyimpan dan membaca laporan lokal.
+| Fitur | Keterangan | Status |
+|---|---|---|
+| Autentikasi & Sesi | Login, logout, JWT Access + Refresh Token, pengaturan Base URL | ✅ Selesai |
+| Kelola Buku (CRUDS) | Tambah (auto-kode buku, stepper stok, picker rak), lihat, ubah, soft-delete, cari & filter kategori | ✅ Selesai |
+| Kelola Kategori (CRUDS) | Tambah, lihat, ubah, soft-delete, cari kategori | ✅ Selesai |
+| Kelola Anggota (CRUDS) | Daftarkan anggota (NIM 11 digit, Fakultas–Prodi), ubah, reset sandi, soft-delete, cari & filter | ✅ Selesai |
+| Peminjaman & Pengembalian (CRUDS) | Pinjam langsung, verifikasi/tolak pengajuan, proses pengembalian, cari & filter status | ✅ Selesai |
+| Denda Keterlambatan (CRUDS) | Denda otomatis keterlambatan, catat denda korektif, pelunasan tunai, hapus korektif, cari & filter | ✅ Selesai |
+| Dashboard Admin | Ringkasan 6 statistik operasional perpustakaan | ✅ Selesai |
+| Arsip & Laporan Lokal | Simpan, baca, dan hapus laporan/bukti `.txt` & `.json` secara luring | ✅ Selesai |
 
 ### Anggota
 
-- Login dan logout.
-- Melihat katalog dan detail buku.
-- Mencari buku dan memfilter berdasarkan kategori.
-- Mengajukan dan membatalkan pengajuan peminjaman.
-- Melihat status serta riwayat peminjaman.
-- Melihat informasi denda pribadi.
-- Melihat profil keanggotaan.
-- Menyimpan dan membaca arsip lokal.
+| Fitur | Keterangan | Status |
+|---|---|---|
+| Autentikasi & Sesi | Login (NIM/Email), logout, JWT Access + Refresh Token | ✅ Selesai |
+| Katalog & Detail Buku | Lihat katalog, detail buku, pencarian, dan filter kategori | ✅ Selesai |
+| Pengajuan Peminjaman | Ajukan peminjaman buku, batalkan pengajuan, pantau status & riwayat | ✅ Selesai |
+| Informasi Denda Pribadi | Pantau rincian denda belum lunas & lunas beserta petunjuk bayar tunai | ✅ Selesai |
+| Profil Keanggotaan | Lihat identitas mahasiswa (NIM, email, Fakultas–Prodi, telepon) & tanggungan aktif | ✅ Selesai |
+| Arsip Lokal | Simpan, baca, dan hapus bukti transaksi `.txt` & `.json` secara luring | ✅ Selesai |
 
 ## 7. Progress Mingguan (Weekly Progress)
 
@@ -159,15 +159,15 @@ Pengembangan backend pada minggu ini dilakukan melalui repository **[0148_API_Ly
 
 Pengembangan aplikasi Android dimulai pada repository **[0148_Lybraria](https://github.com/iizaghz/0148_Lybraria)** dengan membangun fondasi antarmuka Jetpack Compose terlebih dahulu.
 
-- **Inisiasi Project Android** (`e16067d`, `9281d9b`): Pembuatan template project Android Jetpack Compose (`com.izaya.lybraria`) dan sinkronisasi dengan dokumentasi repository utama.
+- **Inisiasi Project Android** (`9b27aae`, `4f9cc36`): Pembuatan template project Android Jetpack Compose (`com.izaya.lybraria`) dan sinkronisasi dengan dokumentasi repository utama.
 
-- **Konfigurasi Gradle UI & JDK Toolchain** (`0b60457`): Penambahan dependensi Jetpack Compose (`material-icons-extended`, `navigation-compose`, `lifecycle-viewmodel-compose`, `lifecycle-runtime-compose`), penyesuaian `minSdk = 26`, serta konfigurasi JDK 25 Gradle toolchain.
+- **Konfigurasi Gradle UI & JDK Toolchain** (`a61cce8`): Penambahan dependensi Jetpack Compose (`material-icons-extended`, `navigation-compose`, `lifecycle-viewmodel-compose`, `lifecycle-runtime-compose`), penyesuaian `minSdk = 26`, serta konfigurasi JDK 25 Gradle toolchain.
 
-- **Tema Material 3** (`6f14465`): Pendefinisian palet warna Lybraria, warna indikator status sirkulasi, serta dukungan tema terang dan gelap pada `Color.kt` dan `Theme.kt`.
+- **Tema Material 3** (`76725cb`): Pendefinisian palet warna Lybraria, warna indikator status sirkulasi, serta dukungan tema terang dan gelap pada `Color.kt` dan `Theme.kt`.
 
-- **Resource Dasar UI** (`249d581`): Penambahan `dimens.xml`, drawable `loading_img.xml`, dan `strings.xml` tahap awal (label umum, navigasi dasar, dan status badge) tanpa teks hardcode.
+- **Resource Dasar UI** (`d8453fd`): Penambahan `dimens.xml`, drawable `loading_img.xml`, dan `strings.xml` tahap awal (label umum, navigasi dasar, dan status badge) tanpa teks hardcode.
 
-- **Komponen UI Reusable Dasar** (`dc1f6b6`): Pembuatan `LybrariaTopAppBar` dan komponen umum pada `KomponenUmum.kt` (`LoadingStateView`, `EmptyStateView`, `ErrorStateView`, `SearchBarField`, `StatusBadge`, dan `DialogKonfirmasi`).
+- **Komponen UI Reusable Dasar** (`35798f0`): Pembuatan `LybrariaTopAppBar` dan komponen umum pada `KomponenUmum.kt` (`LoadingStateView`, `EmptyStateView`, `ErrorStateView`, `SearchBarField`, `StatusBadge`, dan `DialogKonfirmasi`).
 
 **Hasil:** Backend REST API lengkap beserta dokumentasi & pengujian, serta fondasi project Android dan komponen UI dasar yang siap digunakan untuk tahap slicing layar pada Minggu 4.
 
@@ -179,19 +179,19 @@ Pengembangan aplikasi Android dimulai pada repository **[0148_Lybraria](https://
 
 Pengembangan pada minggu ini berfokus pada perancangan layar antarmuka, validasi input formulir pengguna, serta navigasi awal antarlayar menggunakan Jetpack Compose dan Navigation Compose pada repository **[0148_Lybraria](https://github.com/iizaghz/0148_Lybraria)**.
 
-- **Resource String Modul Awal** (`0395032`): Penambahan string resource pada `strings.xml` untuk layar Login, Dasbor Admin, Master Data, Katalog/Kelola Buku, dan Kategori tanpa teks hardcode.
+- **Resource String Modul Awal** (`9740ea0`): Penambahan string resource pada `strings.xml` untuk layar Login, Dasbor Admin, Master Data, Katalog/Kelola Buku, dan Kategori tanpa teks hardcode.
 
-- **Kontrak & Daftar Rute Navigasi** (`7d54f99`): Pendefinisian antarmuka `DestinasiNavigasi` serta objek rute seluruh layar Admin dan Anggota pada `DestinasiLybraria.kt`.
+- **Kontrak & Daftar Rute Navigasi** (`ecc08ab`): Pendefinisian antarmuka `DestinasiNavigasi` serta objek rute seluruh layar Admin dan Anggota pada `DestinasiLybraria.kt`.
 
-- **Layar Login & Validasi Form** (`2f76dc1`): Implementasi `HalamanLogin.kt` dengan form input Email/NIM, kata sandi dengan toggle visibilitas, validasi input klien, serta dialog pengaturan Base URL server backend.
+- **Layar Login & Validasi Form** (`2f0ec63`): Implementasi `HalamanLogin.kt` dengan form input Email/NIM, kata sandi dengan toggle visibilitas, validasi input klien, serta dialog pengaturan Base URL server backend.
 
-- **Layar Dasbor Admin** (`45f6561`): Implementasi `HalamanDasborAdmin.kt` yang menampilkan 6 kartu ringkasan operasional perpustakaan, bagian arsip laporan luring, dan dialog konfirmasi logout.
+- **Layar Dasbor Admin** (`9090306`): Implementasi `HalamanDasborAdmin.kt` yang menampilkan 6 kartu ringkasan operasional perpustakaan, bagian arsip laporan luring, dan dialog konfirmasi logout.
 
-- **Layar Kelola Kategori** (`f6d369b`): Implementasi `HalamanKategori.kt` mencakup daftar kategori, fitur pencarian, dialog tambah/ubah kategori dengan validasi, serta dialog konfirmasi hapus.
+- **Layar Kelola Kategori** (`53fb442`): Implementasi `HalamanKategori.kt` mencakup daftar kategori, fitur pencarian, dialog tambah/ubah kategori dengan validasi, serta dialog konfirmasi hapus.
 
-- **Layar Katalog & Kelola Buku** (`7c84189`): Implementasi `HalamanBuku.kt` mencakup daftar kartu buku, pencarian, filter kategori berbasis `FilterChip`, dialog detail buku & pengajuan pinjam, dialog formulir tambah/ubah buku, serta konfirmasi soft-delete.
+- **Layar Katalog & Kelola Buku** (`41f82ec`): Implementasi `HalamanBuku.kt` mencakup daftar kartu buku, pencarian, filter kategori berbasis `FilterChip`, dialog detail buku & pengajuan pinjam, dialog formulir tambah/ubah buku, serta konfirmasi soft-delete.
 
-- **Menu Master Data & Navigasi Preview** (`8120f0b`): Pembuatan `HalamanMasterAdmin.kt` (tab Buku & Kategori) serta penghubungan `NavHost` dan `NavigationBar` awal pada `MainActivity.kt` sehingga aplikasi dapat dijalankan mulai dari Login menuju Dasbor dan Master Data.
+- **Menu Master Data & Navigasi Preview** (`3447f52`): Pembuatan `HalamanMasterAdmin.kt` (tab Buku & Kategori) serta penghubungan `NavHost` dan `NavigationBar` awal pada `MainActivity.kt` sehingga aplikasi dapat dijalankan mulai dari Login menuju Dasbor dan Master Data.
 
 **Hasil:** Antarmuka awal Lybraria (Login, Dasbor Admin, Master Data Buku & Kategori) telah lolos kompilasi dan dapat dijalankan sebagai alur navigasi preview sebelum masuk ke slicing modul lanjutan (Minggu 5), MVVM (Minggu 6), dan integrasi REST API (Minggu 7).
 
@@ -203,19 +203,19 @@ Pengembangan pada minggu ini berfokus pada perancangan layar antarmuka, validasi
 
 Pengembangan pada minggu ini melengkapi seluruh sisa antarmuka pengguna dan formulir interaksi pada repository **[0148_Lybraria](https://github.com/iizaghz/0148_Lybraria)** untuk peran Admin maupun Anggota.
 
-- **Resource String Modul Lanjutan** (`e989ecc`): Penambahan teks UI pada `strings.xml` untuk pengelolaan Anggota, Profil Keanggotaan, Sirkulasi Peminjaman & Pengembalian, Denda Keterlambatan, serta Arsip Lokal tanpa teks hardcode.
+- **Resource String Modul Lanjutan** (`11d4ebf`): Penambahan teks UI pada `strings.xml` untuk pengelolaan Anggota, Profil Keanggotaan, Sirkulasi Peminjaman & Pengembalian, Denda Keterlambatan, serta Arsip Lokal tanpa teks hardcode.
 
-- **Layar Kelola Anggota (Admin)** (`e800941`): Implementasi `HalamanAnggota.kt` mencakup daftar anggota, pencarian berdasarkan NIM/nama/email/program studi, filter status `AKTIF`/`NONAKTIF`, dialog pendaftaran & ubah data anggota beserta reset kata sandi, serta konfirmasi soft-delete.
+- **Layar Kelola Anggota (Admin)** (`580ebc2`): Implementasi `HalamanAnggota.kt` mencakup daftar anggota, pencarian berdasarkan NIM/nama/email/program studi, filter status `AKTIF`/`NONAKTIF`, dialog pendaftaran & ubah data anggota beserta reset kata sandi, serta konfirmasi soft-delete.
 
-- **Layar Profil Keanggotaan (Anggota)** (`cc978f2`): Implementasi `HalamanProfilAnggota.kt` menampilkan identitas mahasiswa (NIM, email, program studi, nomor telepon), ringkasan tanggungan aktif, serta tombol keluar dengan dialog konfirmasi.
+- **Layar Profil Keanggotaan (Anggota)** (`24576bc`): Implementasi `HalamanProfilAnggota.kt` menampilkan identitas mahasiswa (NIM, email, program studi, nomor telepon), ringkasan tanggungan aktif, serta tombol keluar dengan dialog konfirmasi.
 
-- **Layar Sirkulasi Peminjaman & Pengembalian** (`cf8fbfc`): Implementasi `HalamanPeminjaman.kt` berbasis peran (Admin & Anggota) dengan pencarian, filter 6 status sirkulasi, dialog pinjam langsung, aksi verifikasi/tolak/pengembalian/batal, serta opsi simpan bukti dan laporan.
+- **Layar Sirkulasi Peminjaman & Pengembalian** (`d8f854b`): Implementasi `HalamanPeminjaman.kt` berbasis peran (Admin & Anggota) dengan pencarian, filter 6 status sirkulasi, dialog pinjam langsung, aksi verifikasi/tolak/pengembalian/batal, serta opsi simpan bukti dan laporan.
 
-- **Layar Denda Keterlambatan** (`acbc725`): Implementasi `HalamanDenda.kt` mencakup daftar denda, filter `Belum Lunas`/`Lunas`, informasi pembayaran tunai perpustakaan untuk Anggota, form denda korektif, serta konfirmasi pelunasan tunai dan penghapusan korektif untuk Admin.
+- **Layar Denda Keterlambatan** (`b3338d1`): Implementasi `HalamanDenda.kt` mencakup daftar denda, filter `Belum Lunas`/`Lunas`, informasi pembayaran tunai perpustakaan untuk Anggota, form denda korektif, serta konfirmasi pelunasan tunai dan penghapusan korektif untuk Admin.
 
-- **Layar Arsip Lokal Luring** (`a535f5a`): Implementasi `HalamanArsipLokal.kt` untuk menampilkan daftar berkas arsip `.txt`/`.json`, dialog pratinjau isi berkas monospace, dan dialog konfirmasi hapus berkas.
+- **Layar Arsip Lokal Luring** (`0c20f8f`): Implementasi `HalamanArsipLokal.kt` untuk menampilkan daftar berkas arsip `.txt`/`.json`, dialog pratinjau isi berkas monospace, dan dialog konfirmasi hapus berkas.
 
-- **Aktivasi Tab Anggota & Navigasi Preview 2 Peran** (`25a5b2b`): Penambahan tab `Anggota` pada `HalamanMasterAdmin.kt` serta perluasan `NavHost` dan `NavigationBar` di `MainActivity.kt` untuk navigasi 5 menu **Admin** (`Dasbor`, `Kelola`, `Sirkulasi`, `Denda`, `Arsip`) dan 5 menu **Anggota** (`Katalog`, `Pinjam`, `Denda`, `Arsip`, `Profil`).
+- **Aktivasi Tab Anggota & Navigasi Preview 2 Peran** (`562f1ce`): Penambahan tab `Anggota` pada `HalamanMasterAdmin.kt` serta perluasan `NavHost` dan `NavigationBar` di `MainActivity.kt` untuk navigasi 5 menu **Admin** (`Dasbor`, `Kelola`, `Sirkulasi`, `Denda`, `Arsip`) dan 5 menu **Anggota** (`Katalog`, `Pinjam`, `Denda`, `Arsip`, `Profil`).
 
 **Hasil:** Seluruh layar antarmuka Lybraria untuk peran Admin dan Anggota telah selesai dirancang, lolos kompilasi (`:app:assembleDebug`), dan dapat diuji alurnya secara interaktif sebelum penerapan arsitektur MVVM pada Minggu 6.
 
@@ -227,21 +227,21 @@ Pengembangan pada minggu ini melengkapi seluruh sisa antarmuka pengguna dan form
 
 Pengembangan pada minggu ini menyelesaikan integrasi utuh aplikasi mobile Lybraria pada repository **[0148_Lybraria](https://github.com/iizaghz/0148_Lybraria)** dengan backend **[0148_API_Lybraria](https://github.com/iizaghz/0148_API_Lybraria)** beserta penyempurnaan kontrol input di seluruh formulir.
 
-- **Konfigurasi Dependensi REST API & String Validasi** (`3bf34e6`): Penambahan Retrofit, OkHttp, `kotlinx-serialization-json`, `DEFAULT_BASE_URL`, serta string fallback error jaringan/HTTP dan pesan validasi formulir di `strings.xml`.
+- **Konfigurasi Dependensi REST API & String Validasi** (`e9b82d0`): Penambahan Retrofit, OkHttp, `kotlinx-serialization-json`, `DEFAULT_BASE_URL`, serta string fallback error jaringan/HTTP dan pesan validasi formulir di `strings.xml`.
 
-- **Penyimpanan Lokal Terenkripsi & Arsip Luring** (`7b48716`): Implementasi `SessionManager.kt` (Android Keystore AES-256-GCM untuk JWT & Base URL) serta `LocalArchiveManager.kt` untuk simpan/baca/hapus berkas arsip `.txt`/`.json` pada penyimpanan internal perangkat (tanpa Room Database).
+- **Penyimpanan Lokal Terenkripsi & Arsip Luring** (`3cd113a`): Implementasi `SessionManager.kt` (Android Keystore AES-256-GCM untuk JWT & Base URL) serta `LocalArchiveManager.kt` untuk simpan/baca/hapus berkas arsip `.txt`/`.json` pada penyimpanan internal perangkat (tanpa Room Database).
 
-- **Model DTO & Layanan REST API** (`8a8d982`): Implementasi DTO `@Serializable` beserta wrapper `UiText` pada `DataLybraria.kt` dan seluruh endpoint REST API pada `ServiceApiLybraria.kt`.
+- **Model DTO & Layanan REST API** (`2558ea2`): Implementasi DTO `@Serializable` beserta wrapper `UiText` pada `DataLybraria.kt` dan seluruh endpoint REST API pada `ServiceApiLybraria.kt`.
 
-- **Repository, DI Container & Auto Refresh Token** (`c4bbf67`): Implementasi `RepositoryLybraria.kt`, `ContainerApp.kt` (OkHttp `DynamicBaseUrlInterceptor`, `AuthHeaderInterceptor`, dan `TokenRefreshAuthenticator`), `AplikasiLybraria.kt`, serta pembaruan `AndroidManifest.xml`.
+- **Repository, DI Container & Auto Refresh Token** (`ddef82b`): Implementasi `RepositoryLybraria.kt`, `ContainerApp.kt` (OkHttp `DynamicBaseUrlInterceptor`, `AuthHeaderInterceptor`, dan `TokenRefreshAuthenticator`), `AplikasiLybraria.kt`, serta pembaruan `AndroidManifest.xml`.
 
-- **Utilitas Validasi Input & Kontrol Picker Material 3** (`274f094`): Penambahan `UiState`, objek `InputFilter` (pembatasan karakter sesuai tipe kolom), komponen `LybrariaDatePickerField` (`DatePickerDialog` Material 3), `QuantityStepperField`, dan formatter arsip di `KomponenUmum.kt`.
+- **Utilitas Validasi Input & Kontrol Picker Material 3** (`bc13750`): Penambahan `UiState`, objek `InputFilter` (pembatasan karakter sesuai tipe kolom), komponen `LybrariaDatePickerField` (`DatePickerDialog` Material 3), `QuantityStepperField`, dan formatter arsip di `KomponenUmum.kt`.
 
-- **Implementasi Seluruh ViewModel & Factory** (`b2cfbf3`, `8f351ed`): Implementasi `LoginViewModel`, `DashboardViewModel`, `BukuViewModel`, `KategoriViewModel`, `AnggotaViewModel`, `PeminjamanViewModel`, `DendaViewModel` (termasuk daftar transaksi peminjaman yang memenuhi syarat denda korektif), `ArsipViewModel`, dan `PenyediaViewModel`.
+- **Implementasi Seluruh ViewModel & Factory** (`45c9800`, `51cf21a`): Implementasi `LoginViewModel`, `DashboardViewModel`, `BukuViewModel`, `KategoriViewModel`, `AnggotaViewModel`, `PeminjamanViewModel`, `DendaViewModel` (termasuk daftar transaksi peminjaman yang memenuhi syarat denda korektif), `ArsipViewModel`, dan `PenyediaViewModel`.
 
-- **Integrasi Penuh Seluruh Layar & Validasi Ketat** (`148d782`, `24c0e00`, `74df72b`): Menghubungkan seluruh layar ke ViewModel dan REST API nyata dengan pembatasan input di setiap form (huruf-spasi untuk Nama & Prodi, angka untuk NIM/Telepon/Tahun/Stok/Denda, validasi format email & Base URL, `QuantityStepperField` untuk jumlah pinjam, `DatePickerDialog` untuk tanggal pinjam/jatuh tempo/kembali/bayar tunai, serta dropdown transaksi untuk denda korektif).
+- **Integrasi Penuh Seluruh Layar & Validasi Ketat** (`23e6d9e`, `d8b4fab`, `5fb9757`): Menghubungkan seluruh layar ke ViewModel dan REST API nyata dengan pembatasan input di setiap form (huruf-spasi untuk Nama & Prodi, angka untuk NIM/Telepon/Tahun/Stok/Denda, validasi format email & Base URL, `QuantityStepperField` untuk jumlah pinjam, `DatePickerDialog` untuk tanggal pinjam/jatuh tempo/kembali/bayar tunai, serta dropdown transaksi untuk denda korektif).
 
-- **Navigasi Role-Based Penuh** (`c9d74ce`): Implementasi `PetaNavigasi.kt` (`LybrariaApp`, `HostNavigasiAdmin`, `HostNavigasiAnggota`) dan entry point bersih pada `MainActivity.kt`.
+- **Navigasi Role-Based Penuh** (`3cfb01b`): Implementasi `PetaNavigasi.kt` (`LybrariaApp`, `HostNavigasiAdmin`, `HostNavigasiAnggota`) dan entry point bersih pada `MainActivity.kt`.
 
 ### 📅 Minggu 7 (25 Desember 2026 – 1 Januari 2027)
 
@@ -249,15 +249,16 @@ Pengembangan pada minggu ini menyelesaikan integrasi utuh aplikasi mobile Lybrar
 
 Pengembangan pada minggu ini berfokus pada pengujian langsung aplikasi di emulator bersama backend PostgreSQL serta perbaikan seluruh temuan bug tata letak, validasi formulir, pencarian, dan penyegaran data pada repository **[0148_Lybraria](https://github.com/iizaghz/0148_Lybraria)**.
 
-- **Penguatan Enkripsi Sesi, Resource Fakultas-Prodi & String Validasi** (`6d82221`): Perbaikan fallback enkripsi/dekripsi `SessionManager` dengan prefix eksplisit (`enc:`/`b64:`), perbaikan target anotasi `@param:StringRes` pada `DataLybraria.kt` (0 compiler warning), penambahan daftar 10 Fakultas dan 26 Program Studi di `arrays.xml`, serta pembaruan resource string validasi NIM 11 digit dan picker.
+- **Penguatan Enkripsi Sesi, Resource Fakultas-Prodi & String Validasi** (`59445fd`): Perbaikan fallback enkripsi/dekripsi `SessionManager` dengan prefix eksplisit (`enc:`/`b64:`), perbaikan target anotasi `@param:StringRes` pada `DataLybraria.kt` (0 compiler warning), penambahan daftar 10 Fakultas dan 26 Program Studi di `arrays.xml`, serta pembaruan resource string validasi NIM 11 digit dan picker.
 
-- **Komponen UI Lanjutan & Anti-Getar** (`3d5b603`): Penambahan `LybrariaFormDialog` (dialog formulir ber-viewport stabil untuk mengatasi scroll bergetar saat keyboard aktif + tap di luar kolom untuk menutup keyboard), `LybrariaNoteTextField` (`ImeAction.Done` tombol `✓` di keyboard untuk kolom deskripsi/catatan), `SearchablePickerField`, `LybrariaPullToRefreshBox`, `FakultasProdiDropdowns`, serta pembatasan tanggal lampau (`minIsoDate`) pada `LybrariaDatePickerField`.
+- **Komponen UI Lanjutan & Anti-Getar** (`cd23fcc`): Penambahan `LybrariaFormDialog` (dialog formulir ber-viewport stabil untuk mengatasi scroll bergetar saat keyboard aktif + tap di luar kolom untuk menutup keyboard), `LybrariaNoteTextField` (`ImeAction.Done` tombol `✓` di keyboard untuk kolom deskripsi/catatan), `SearchablePickerField`, `LybrariaPullToRefreshBox`, `FakultasProdiDropdowns`, serta pembatasan tanggal lampau (`minIsoDate`) pada `LybrariaDatePickerField`.
 
-- **Debounce Pencarian & Jumlah Data pada Filter** (`c3463d0`): Pembatalan request lama (`Job.cancel()`) dengan debounce 180 ms pada seluruh ViewModel pencarian untuk mencegah *race condition*, serta penghitungan jumlah item secara akurat untuk setiap chip filter status.
+- **Debounce Pencarian & Jumlah Data pada Filter** (`d04e6f5`): Pembatalan request lama (`Job.cancel()`) dengan debounce 180 ms pada seluruh ViewModel pencarian untuk mencegah *race condition*, serta penghitungan jumlah item secara akurat untuk setiap chip filter status.
 
-- **Perbaikan Nested Scaffold Insets, Pull-to-Refresh & Alur Keyboard** (`67c1205`): Penghapusan *double `WindowInsets`* pada `PetaNavigasi.kt` dan seluruh layar tab agar daftar tidak terpotong di atas *NavigationBar*, penggantian tombol refresh dengan *swipe-down* (`PullToRefreshBox`), auto-refresh saat berpindah tab (`LaunchedEffect`), serta alur keyboard `Next`/`Done` di `HalamanLogin.kt`.
+- **Perbaikan Nested Scaffold Insets, Pull-to-Refresh & Alur Keyboard** (`eb9b13b`): Penghapusan *double `WindowInsets`* pada `PetaNavigasi.kt` dan seluruh layar tab agar daftar tidak terpotong di atas *NavigationBar*, penggantian tombol refresh dengan *swipe-down* (`PullToRefreshBox`), auto-refresh saat berpindah tab (`LaunchedEffect`), serta alur keyboard `Next`/`Done` di `HalamanLogin.kt`.
 
-- **Penyempurnaan Validasi Buku, Kategori & Anggota** (`c1c270a`): Penegakan NIM tepat **11 digit angka** dengan counter `0/11`, penerapan dropdown berjenjang **Fakultas → Program Studi** di Tambah/Ubah Anggota dan Profil, tombol submit otomatis *disabled* bila kolom wajib kosong atau belum ada perubahan (`hasChanges`), validasi stok tidak kurang dari jumlah sedang dipinjam, serta angka jumlah pada chip filter Buku & Anggota.
+- **Penyempurnaan Validasi Buku, Kategori & Anggota** (`4ca0929`): Penegakan NIM tepat **11 digit angka** dengan counter `0/11`, penerapan dropdown berjenjang **Fakultas → Program Studi** di Tambah/Ubah Anggota dan Profil, tombol submit otomatis *disabled* bila kolom wajib kosong atau belum ada perubahan (`hasChanges`), validasi stok tidak kurang dari jumlah sedang dipinjam, serta angka jumlah pada chip filter Buku & Anggota.
 
-- **Penyempurnaan Sirkulasi Peminjaman & Denda** (`351ab9d`): Penonaktifan tanggal lampau pada *DatePicker* Tanggal Pinjam, Jatuh Tempo, Tanggal Kembali, dan Tanggal Bayar Tunai, penggantian pilihan Anggota, Buku, dan Transaksi Peminjaman dengan `SearchablePickerField` yang mendukung pencarian real-time, serta penggantian seluruh tombol refresh dengan *swipe-down*.
+- **Penyempurnaan Sirkulasi Peminjaman & Denda** (`0b5abb4`): Penonaktifan tanggal lampau pada *DatePicker* Tanggal Pinjam, Jatuh Tempo, Tanggal Kembali, dan Tanggal Bayar Tunai, penggantian pilihan Anggota, Buku, dan Transaksi Peminjaman dengan `SearchablePickerField` yang mendukung pencarian real-time, serta penggantian seluruh tombol refresh dengan *swipe-down*.
 
+- **Penyempurnaan Form Buku: Auto Kode Buku, Stepper Stok & Picker Lokasi Rak** (`4a92d75`): Penambahan pembuatan kode buku otomatis berbasis inisial kategori dan nomor urut (`BK-<KATEGORI>-<NNN>`), komponen `StockStepperField` terpadu (`-` / input angka / `+`, anti-minus) berdampingan dengan `Tahun*`, validasi dinamis tahun terbit maksimal tahun berjalan (`LocalDate.now().year`), serta dropdown pencarian lokasi rak kampus (`RAK-A1`–`RAK-E5` berdasarkan Lantai & Zona).
