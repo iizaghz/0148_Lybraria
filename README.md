@@ -98,10 +98,6 @@ Berikut merupakan dokumentasi perkembangan project Lybraria berdasarkan kegiatan
 - **Penyusunan Dokumen SRS:** Menyusun Introduction, Overall Description, System Features, External Interface Requirements, Other Nonfunctional Requirements, dan Other Requirements.
 - **Analisis Entitas Data:** Mengidentifikasi lima entitas utama, yaitu `kategori`, `buku`, `anggota`, `peminjaman`, dan `denda`.
 
-**Hasil:** Draf awal Software Requirements Specification (SRS) Lybraria.
-
-**Status: Completed**
-
 ### 📅 Minggu 2 (19–26 November 2026)
 
 **Fokus: Penyempurnaan SRS dan Pemodelan Sistem**
@@ -113,10 +109,6 @@ Berikut merupakan dokumentasi perkembangan project Lybraria berdasarkan kegiatan
 - **Penyusunan RAT:** Mendefinisikan atribut, tipe data PostgreSQL, batasan nilai, dan integritas referensial.
 - **Sinkronisasi Dokumen:** Menyesuaikan kebutuhan fungsional, diagram, aturan soft-delete, serta rancangan PostgreSQL agar konsisten.
 - **Finalisasi SRS:** Melengkapi spesifikasi sebagai acuan implementasi backend dan aplikasi mobile.
-
-**Hasil:** Dokumen SRS Lybraria beserta Use Case Diagram, Activity Diagram, ERD, dan RAT.
-
-**Status: Completed**
 
 ### 📅 Minggu 3 (26 November – 2 Desember 2026)
 
@@ -169,10 +161,6 @@ Pengembangan aplikasi Android dimulai pada repository **[0148_Lybraria](https://
 
 - **Komponen UI Reusable Dasar** (`35798f0`): Pembuatan `LybrariaTopAppBar` dan komponen umum pada `KomponenUmum.kt` (`LoadingStateView`, `EmptyStateView`, `ErrorStateView`, `SearchBarField`, `StatusBadge`, dan `DialogKonfirmasi`).
 
-**Hasil:** Backend REST API lengkap beserta dokumentasi & pengujian, serta fondasi project Android dan komponen UI dasar yang siap digunakan untuk tahap slicing layar pada Minggu 4.
-
-**Status: Completed**
-
 ### 📅 Minggu 4 (3–11 Desember 2026)
 
 **Fokus: Slicing Antarmuka Jetpack Compose, User Input, dan Navigasi Awal Frontend Lybraria**
@@ -193,10 +181,6 @@ Pengembangan pada minggu ini berfokus pada perancangan layar antarmuka, validasi
 
 - **Menu Master Data & Navigasi Preview** (`3447f52`): Pembuatan `HalamanMasterAdmin.kt` (tab Buku & Kategori) serta penghubungan `NavHost` dan `NavigationBar` awal pada `MainActivity.kt` sehingga aplikasi dapat dijalankan mulai dari Login menuju Dasbor dan Master Data.
 
-**Hasil:** Antarmuka awal Lybraria (Login, Dasbor Admin, Master Data Buku & Kategori) telah lolos kompilasi dan dapat dijalankan sebagai alur navigasi preview sebelum masuk ke slicing modul lanjutan (Minggu 5), MVVM (Minggu 6), dan integrasi REST API (Minggu 7).
-
-**Status: Completed**
-
 ### 📅 Minggu 5 (11–17 Desember 2026)
 
 **Fokus: Penyelesaian Slicing UI Modul Lanjutan dan Navigasi Preview Dua Peran (Admin & Anggota)**
@@ -216,10 +200,6 @@ Pengembangan pada minggu ini melengkapi seluruh sisa antarmuka pengguna dan form
 - **Layar Arsip Lokal Luring** (`0c20f8f`): Implementasi `HalamanArsipLokal.kt` untuk menampilkan daftar berkas arsip `.txt`/`.json`, dialog pratinjau isi berkas monospace, dan dialog konfirmasi hapus berkas.
 
 - **Aktivasi Tab Anggota & Navigasi Preview 2 Peran** (`562f1ce`): Penambahan tab `Anggota` pada `HalamanMasterAdmin.kt` serta perluasan `NavHost` dan `NavigationBar` di `MainActivity.kt` untuk navigasi 5 menu **Admin** (`Dasbor`, `Kelola`, `Sirkulasi`, `Denda`, `Arsip`) dan 5 menu **Anggota** (`Katalog`, `Pinjam`, `Denda`, `Arsip`, `Profil`).
-
-**Hasil:** Seluruh layar antarmuka Lybraria untuk peran Admin dan Anggota telah selesai dirancang, lolos kompilasi (`:app:assembleDebug`), dan dapat diuji alurnya secara interaktif sebelum penerapan arsitektur MVVM pada Minggu 6.
-
-**Status: Completed**
 
 ### 📅 Minggu 6 (18–24 Desember 2026)
 
